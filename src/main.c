@@ -91,8 +91,7 @@ static void playing_process_events(ALLEGRO_EVENT* event, GameContext* ctx, const
     }
 }
 
-static void playing_update(GameContext* ctx, LevelState* state, const LevelDefinition* level, Arrow* arrow, const PlayerInput* input, PlayerSprite* player, float* sprite_timer, ShotResult* shot_result) {
-    
+static void playing_update(GameContext* ctx, LevelState* state,LevelDefinition* level, Arrow* arrow, const PlayerInput* input, PlayerSprite* player, float* sprite_timer, ShotResult* shot_result) {
     //ALÉM DE ATUALIZAR OS SPRITES, AGORA FAZ A VERIFICAÇÃO DA ANIMAÇÃO DE ATAQUE
 
     if (arrow->is_flying && player->already_attack == false && player->state == DEFAULT) {
@@ -100,26 +99,26 @@ static void playing_update(GameContext* ctx, LevelState* state, const LevelDefin
         player->state = ATTACK;
     }
 
-    if (player->state == DEFAULT) {
-        if (*sprite_timer >= FPS / 3) {
-            *sprite_timer = 0;
+    bool advance_frame = (*sprite_timer >= FPS / 4);
+
+    if (advance_frame) {
+        *sprite_timer = 0;
+        level->target.current_sprite = (level->target.current_sprite + 1) % 8;
+
+        if (player->state == DEFAULT) {
             player->current_sprite = (player->current_sprite + 1) % 8;
         }
-        (*sprite_timer)++;
-    }
-    else if (player->state == ATTACK) {
-        if (*sprite_timer >= FPS / 3) {
-            *sprite_timer = 0;
-
+        else if (player->state == ATTACK) {
             if ((player->current_sprite + 1) % 8 == 1) {
                 player->already_attack = true;
                 player->state = DEFAULT;
             }
-            else
+            else {
                 player->current_sprite = (player->current_sprite + 1) % 8;
+            }
         }
-        (*sprite_timer)++;
     }
+    (*sprite_timer)++;
     
     if (arrow->is_flying && player->already_attack) {
         *shot_result = level_check_shot(level, arrow->pos_x, arrow->pos_y);
@@ -157,9 +156,9 @@ static void playing_render(ALLEGRO_FONT* font, const LevelDefinition* level, Pla
     for (int i = 0; i < level->obstacle_count; i++)
         draw_box(level->obstacles[i], al_map_rgb(105, 105, 105));
 
-    draw_box(level->target, al_map_rgb(240, 200, 20));
+    //draw_box(level->target, al_map_rgb(240, 200, 20));
     draw_player(player);
-
+    draw_target(level->target);
     render_axes(font);
 
     ALLEGRO_COLOR arrow_color = c_white;
@@ -225,10 +224,18 @@ int main(void) {
     al_register_event_source(event_queue, al_get_timer_event_source(timer));
 
     ALLEGRO_BITMAP* robin_sprite = al_load_bitmap("assets/sprites/robin_ra.png");
+    ALLEGRO_BITMAP* mosca_sprite = al_load_bitmap("assets/sprites/mosca.png");
+    ALLEGRO_BITMAP* rola_bosta_sprite = al_load_bitmap("assets/sprites/rola_bosta.png");
+
+    CollisionTargetArea level_one = {5.55f, 2.08f, 63, 66, 0, mosca_sprite };
+    levels[0].target = level_one;
+
+    CollisionTargetArea level_two = { 1.9f, 7.6f, 86, 100, 0, rola_bosta_sprite };
+    levels[1].target = level_two;
 
     PlayerSprite robin_ra = { robin_sprite, WORLD_BASE_X - 92.0f, WORLD_BASE_Y - 86.0f, 86, 100, false, 0, DEFAULT };
 
-    GameContext game_context = { STATE_MENU, 4, true };
+    GameContext game_context = { STATE_MENU, 5, true };
     int current_level = 0;
     LevelState level_state = { LIVES, 0 };
     PlayerInput player_input = { 0 };
@@ -348,6 +355,9 @@ int main(void) {
         }
     }
 
+    al_destroy_bitmap(robin_sprite);
+    al_destroy_bitmap(mosca_sprite);
+    al_destroy_bitmap(rola_bosta_sprite);
     al_destroy_font(font);
     al_destroy_timer(timer);
     al_destroy_display(display);

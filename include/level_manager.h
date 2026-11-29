@@ -2,7 +2,17 @@
 #define LEVEL_MANAGER_H
 
 #include <stdbool.h>
+#include <allegro5/allegro5.h>
 #include "math_engine.h"
+
+typedef struct {
+    float x;
+    float y;
+    float width;
+    float height;
+    int current_sprite;
+    ALLEGRO_BITMAP* collision_sprite;
+} CollisionTargetArea;
 
 typedef struct {
     float x_min;
@@ -18,7 +28,7 @@ typedef struct {
     float initial_a;
     float initial_b;
     float initial_c;
-    CollisionArea target;
+    CollisionTargetArea target;
     const CollisionArea* obstacles;
     int obstacle_count;
 
@@ -32,7 +42,7 @@ typedef enum {
     SHOT_MISSED
 } ShotResult;
 
-extern const LevelDefinition levels[];
+extern LevelDefinition levels[];
 extern const int level_count;
 ShotResult level_check_shot(const LevelDefinition* level, float x, float y);
 
