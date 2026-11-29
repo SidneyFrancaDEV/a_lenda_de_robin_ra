@@ -7,8 +7,6 @@
 #include <allegro5/allegro_font.h>
 
 void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT* font, LevelState state, FunctionType function_type, FunctionType required_function) {
-	// Implement the HUD rendering logic here
-	// This function should draw the HUD elements on the screen
 
 	ALLEGRO_COLOR c_black = al_map_rgb(0, 0, 0);
 	ALLEGRO_COLOR c_white = al_map_rgb(255, 255, 255);
@@ -169,22 +167,36 @@ void verification_mouse_click_params(ALLEGRO_FONT* font, PlayerInput* player_inp
 
 void render_axes(ALLEGRO_FONT* font) {
 	ALLEGRO_COLOR c_white = al_map_rgb(255, 255, 255);
+	ALLEGRO_COLOR c_grid = al_map_rgb(42, 85, 54);
 
-	al_draw_line(scale_to_screen_x(0), scale_to_screen_y(0), scale_to_screen_x(WORLD_MAX), scale_to_screen_y(0), c_white, 2.0f);
-	al_draw_line(scale_to_screen_x(0), scale_to_screen_y(0), scale_to_screen_x(0), scale_to_screen_y(WORLD_MAX), c_white, 2.0f);
+	// GRADE
+	/*for (int i = 1; i <= WORLD_MAX_X; i++) {
+		float sx = scale_to_screen_x((float)i);
+		al_draw_line(sx, scale_to_screen_y(0), sx, scale_to_screen_y(WORLD_MAX_Y), c_grid, 1.0f);
+	}
+	for (int j = 1; j <= WORLD_MAX_Y; j++) {
+		float sy = scale_to_screen_y((float)j);
+		al_draw_line(scale_to_screen_x(0), sy, scale_to_screen_x(WORLD_MAX_X), sy, c_grid, 1.0f);
+	}*/
 
-	for (int i = 1; i <= WORLD_MAX; i++) {
+	//DESENHANDO EIXO X
+	al_draw_line(scale_to_screen_x(0), scale_to_screen_y(0), scale_to_screen_x(WORLD_MAX_X), scale_to_screen_y(0), c_white, 2.0f);
+	for (int i = 1; i <= WORLD_MAX_X; i++) {
 		float sx = scale_to_screen_x((float)i);
 		al_draw_line(sx, scale_to_screen_y(0) - 4, sx, scale_to_screen_y(0) + 4, c_white, 1.5f);
 		al_draw_textf(font, c_white, sx, scale_to_screen_y(0) - 15, ALLEGRO_ALIGN_RIGHT, "%d", i);
 	}
+	al_draw_text(font, c_white, scale_to_screen_x(WORLD_MAX_X), scale_to_screen_y(0) - 28, ALLEGRO_ALIGN_RIGHT, "X");
 
-	for (int j = 1; j <= WORLD_MAX; j++) {
+	//DESENHANDO EIXO Y
+	for (int j = 1; j <= WORLD_MAX_Y; j++) {
 		float sy = scale_to_screen_y((float)j);
 		al_draw_line(scale_to_screen_x(0) - 4, sy, scale_to_screen_x(0) + 4, sy, c_white, 1.5f);
 		al_draw_textf(font, c_white, scale_to_screen_x(0) - 8, sy, ALLEGRO_ALIGN_RIGHT, "%d", j);
 	}
+	al_draw_line(scale_to_screen_x(0), scale_to_screen_y(0), scale_to_screen_x(0), scale_to_screen_y(WORLD_MAX_Y), c_white, 2.0f);
+	al_draw_text(font, c_white, scale_to_screen_x(0) + 8, scale_to_screen_y(WORLD_MAX_Y), ALLEGRO_ALIGN_LEFT, "Y");
+
+
 	al_draw_text(font, c_white, scale_to_screen_x(0) + 6, scale_to_screen_y(0) - 15, ALLEGRO_ALIGN_LEFT, "0");
-	al_draw_text(font, c_white, scale_to_screen_x(WORLD_MAX), scale_to_screen_y(0) - 28, ALLEGRO_ALIGN_RIGHT, "X");
-	al_draw_text(font, c_white, scale_to_screen_x(0) + 8, scale_to_screen_y(WORLD_MAX), ALLEGRO_ALIGN_LEFT, "Y");
 }
