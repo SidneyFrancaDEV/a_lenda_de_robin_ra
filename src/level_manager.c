@@ -24,7 +24,8 @@ static const CollisionArea level_5_obstacles[] = {
 };
 
 static const CollisionArea level_6_obstacles[] = {
-    { 0.8f, 0.0f, 1.1f, 4.5f }
+  
+    { 0.0f, 0.0f, 0.0f, 0.0f }
 };
 
 // A ordem desse cara define a ordem dos niveis.
@@ -63,7 +64,7 @@ LevelDefinition levels[] = {
         "A EQUAÇÃO DO CAOS", "pensar depois",
         FUNC_NONE, 0.0f, 0.0f, 0.0f,
         {0.0f, 0.0f, 0.0f, 0.0f, NULL},
-        level_2_obstacles, ARRAY_COUNT(level_6_obstacles), 5
+        level_6_obstacles, ARRAY_COUNT(level_6_obstacles), 5
     }
 };
 
@@ -75,20 +76,21 @@ static bool arrow_is_inside_area(float x, float y, CollisionArea area) {
 }
 
 static bool arrow_is_inside_target(float x, float y, CollisionTargetArea target) {
-    float screen_w = SCREEN_WIDTH - WORLD_BASE_X - GRAPH_GAP;
-    float screen_h = WORLD_BASE_Y - TOP_PANEL_HEIGHT - GRAPH_GAP;
+    //float screen_w = SCREEN_WIDTH - WORLD_BASE_X - GRAPH_GAP;
+    //float screen_h = WORLD_BASE_Y - TOP_PANEL_HEIGHT - GRAPH_GAP;
 
-    float world_w = target.width / (screen_w / WORLD_MAX);
-    float world_h = target.height / (screen_h / WORLD_MAX);
+    float world_w = target.width / PIXELS_PER_UNIT;
+    float world_h = target.height / PIXELS_PER_UNIT;
 
     // Se o sprite for desenhado com topo em scale_to_screen_y(target.y):
-
     return x >= target.x && x <= (target.x + world_w) &&
         y >= (target.y - world_h) && y <= target.y;
 }
 
 ShotResult level_check_shot(const LevelDefinition* level, float x, float y) {
-    CollisionArea field = { 0.0f, 0.0f, WORLD_MAX, WORLD_MAX };
+    
+    CollisionArea field = { 0.0f, 0.0f, WORLD_MAX_X, WORLD_MAX_Y };
+
     if (!arrow_is_inside_area(x, y, field))
         return SHOT_MISSED;
 
