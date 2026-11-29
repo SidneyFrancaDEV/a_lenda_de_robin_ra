@@ -21,6 +21,8 @@ typedef struct {
     CollisionArea target;
     const CollisionArea* obstacles;
     int obstacle_count;
+
+    int score_necessary;
 } LevelDefinition;
 
 typedef enum {

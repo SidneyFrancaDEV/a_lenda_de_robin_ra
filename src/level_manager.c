@@ -11,19 +11,59 @@ static const CollisionArea level_2_obstacles[] = {
     { 0.8f, 0.0f, 1.1f, 4.5f }
 };
 
+static const CollisionArea level_3_obstacles[] = {
+    { 0.8f, 0.0f, 1.1f, 4.5f }
+};
+
+static const CollisionArea level_4_obstacles[] = {
+    { 0.8f, 0.0f, 1.1f, 4.5f }
+};
+
+static const CollisionArea level_5_obstacles[] = {
+    { 0.8f, 0.0f, 1.1f, 4.5f }
+};
+
+static const CollisionArea level_6_obstacles[] = {
+    { 0.8f, 0.0f, 1.1f, 4.5f }
+};
+
 // A ordem desse cara define a ordem dos niveis.
 const LevelDefinition levels[] = {
     {
-        "RASANTE", "Passe sobre o bloco baixo e acerte o alvo distante.",
-        FUNC_QUADRATIC, -0.1f, 0.4f, 0.5f,
+        "O DISPARO CERTEIRO", "pensar depois",
+        FUNC_LINEAR, -0.1f, 0.4f, 0.5f,
         { 5.55f, 0.08f, 5.85f, 0.35f },
-        level_1_obstacles, ARRAY_COUNT(level_1_obstacles)
+        level_1_obstacles, ARRAY_COUNT(level_1_obstacles), 0
     },
     {
-        "ARCO ALTO", "Passe sobre o bloco alto e acerte o alvo perto.",
+        "O IMPACTO DA PARÁBOLA", "pensar depois",
         FUNC_QUADRATIC, -1.5f, 6.0f, 0.5f,
         { 1.9f, 7.6f, 2.2f, 8.2f },
-        level_2_obstacles, ARRAY_COUNT(level_2_obstacles)
+        level_2_obstacles, ARRAY_COUNT(level_2_obstacles), 1
+    },
+    {
+        "A ASCENSÃO IMPLACÁVEL", "pensar depois",
+        FUNC_EXPONENTIAL, -1.5f, 6.0f, 0.5f,
+        { 1.9f, 7.6f, 2.2f, 8.2f },
+        level_2_obstacles, ARRAY_COUNT(level_3_obstacles), 2
+    },
+    {
+        "O FREIO DA GRAVIDADE", "pensar depois",
+        FUNC_LOGARITHMIC, -1.5f, 6.0f, 0.5f,
+        { 1.9f, 7.6f, 2.2f, 8.2f },
+        level_2_obstacles, ARRAY_COUNT(level_4_obstacles), 3
+    },
+    {
+        "A DANÇA DAS ONDAS", "pensar depois",
+        FUNC_SINUSOIDAL, -1.5f, 6.0f, 0.5f,
+        { 1.9f, 7.6f, 2.2f, 8.2f },
+        level_2_obstacles, ARRAY_COUNT(level_5_obstacles), 4
+    },
+    {
+        "A EQUAÇÃO DO CAOS", "pensar depois",
+        FUNC_NONE, -1.5f, 6.0f, 0.5f,
+        { 1.9f, 7.6f, 2.2f, 8.2f },
+        level_2_obstacles, ARRAY_COUNT(level_6_obstacles), 5
     }
 };
 

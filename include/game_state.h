@@ -9,6 +9,7 @@
 
 typedef enum {
     STATE_MENU,
+    STATE_SELECTION,
     STATE_PLAYING,
     STATE_LEVEL_COMPLETE,
     STATE_PAUSE,
@@ -16,6 +17,16 @@ typedef enum {
     STATE_GAME_OVER,
     STATE_EXIT
 } GameState;
+
+typedef enum {
+    NONE = -1,
+    LINEAR = 0,
+    QUADRATIC = 1,
+    EXPONENTIAL = 2,
+    LOGARITHMIC = 3,
+    SINUSOIDAL = 4,
+    BOSS = 5
+}LevelContext;
 
 typedef struct {
     GameState current_state;
@@ -29,10 +40,13 @@ typedef struct {
 } LevelState;
 
 void menu_process_events(ALLEGRO_EVENT* event, GameContext* ctx);
+void selection_process_events(ALLEGRO_EVENT* event, GameContext* ctx);
 void game_over_process_events(ALLEGRO_EVENT* event, GameContext* ctx, LevelState* lvl);
 void menu_render(ALLEGRO_FONT* font);
+void select_level(ALLEGRO_FONT* font, GameContext game_context);
 void game_over_render(ALLEGRO_FONT* font);
 void game_win_render(ALLEGRO_FONT* font, int score);
 void verification_game_state(GameContext* ctx, LevelState* lvl);
+LevelContext verificate_click(float mouse_x, float mouse_y, int player_score);
 
 #endif

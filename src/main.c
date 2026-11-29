@@ -229,7 +229,7 @@ int main(void) {
 
     PlayerSprite robin_ra = { robin_sprite, WORLD_BASE_X - 92.0f, WORLD_BASE_Y - 86.0f, 86, 100, false, 0, DEFAULT };
 
-    GameContext game_context = { STATE_MENU, 0, true };
+    GameContext game_context = { STATE_MENU, 4, true };
     int current_level = 0;
     LevelState level_state = { LIVES, 0 };
     PlayerInput player_input = { 0 };
@@ -256,6 +256,20 @@ int main(void) {
         case STATE_MENU:
             menu_process_events(&event, &game_context);
             break;
+        case STATE_SELECTION:
+            selection_process_events(&event, &game_context);
+
+            if (event.type == ALLEGRO_EVENT_MOUSE_BUTTON_DOWN && event.mouse.button == 1) {
+                float mouse_x = (float)event.mouse.x;
+                float mouse_y = (float)event.mouse.y;
+                int select_verification_click = verificate_click(mouse_x, mouse_y, game_context.score);
+
+                if (select_verification_click != NONE) {
+                    current_level = select_verification_click;
+                    game_context.current_state = STATE_PLAYING;
+                }
+            }
+            break;
         case STATE_GAME_WIN:
             if (event.type == ALLEGRO_EVENT_KEY_DOWN) {
                 if (event.keyboard.keycode == ALLEGRO_KEY_ESCAPE)
@@ -270,9 +284,10 @@ int main(void) {
         case STATE_LEVEL_COMPLETE:
             if (event.type == ALLEGRO_EVENT_KEY_DOWN) {
                 if (event.keyboard.keycode == ALLEGRO_KEY_ESCAPE)
-                    game_context.current_state = STATE_MENU;
-                else if (event.keyboard.keycode == ALLEGRO_KEY_ENTER) {
-                    current_level++;
+                    game_context.current_state = STATE_SELECTION;
+                else if (event.keyboard.keycode == ALLEGRO_KEY_ENTER){
+                        current_level++; 
+                        game_context.score++;
                     if (current_level < level_count)
                         game_context.current_state = STATE_PLAYING;
                     else
@@ -290,9 +305,10 @@ int main(void) {
         if (previous_state != game_context.current_state) {
             redraw = true;
             if (game_context.current_state == STATE_PLAYING) {
-                if (previous_state == STATE_MENU || previous_state == STATE_GAME_WIN) {
+                if (previous_state == STATE_GAME_WIN) {
                     current_level = 0;
                     level_state.current_score = 0;
+                    /// ao inves de zerar vamos pensar em colocar alguma imagem do robin_ra com a princesa
                 }
                 start_level(&levels[current_level], &level_state, &player_input, &arrow, &robin_ra, &sprite_timer, &shot_result);
             }
@@ -311,7 +327,11 @@ int main(void) {
             case STATE_MENU:
                 menu_render(font);
                 break;
+            case STATE_SELECTION:
+                select_level(font, game_context);
+                break;
             case STATE_PLAYING:
+
             case STATE_LEVEL_COMPLETE:
                 playing_render(font, &levels[current_level], robin_ra, arrow, shot_result, &player_input, level_state);
                 break;
@@ -329,7 +349,6 @@ int main(void) {
         }
     }
 
-    if (robin_sprite) al_destroy_bitmap(robin_sprite);
     al_destroy_font(font);
     al_destroy_timer(timer);
     al_destroy_display(display);

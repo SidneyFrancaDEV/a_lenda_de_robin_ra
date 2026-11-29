@@ -4,7 +4,6 @@
 #include "math_engine.h"
 #include "param_selector.h"
 #include "game_state.h"
-#include "math_engine.h"
 #include <stdbool.h>
 #include <allegro5/allegro_font.h>
 

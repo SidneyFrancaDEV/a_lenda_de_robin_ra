@@ -1,8 +1,6 @@
 #ifndef GAME_CONFIG_H
 #define GAME_CONFIG_H
 
-
-
 #include "hud.h"
 
 #define SCREEN_WIDTH  1024

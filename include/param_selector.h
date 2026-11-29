@@ -25,7 +25,6 @@ typedef struct {
 	float min_value;
 }FunctionParams;
 
-bool mouse_verificator(Button button, float mouse_x, float mouse_y);
 void param_operation(FunctionParams* param, Button button);
 
 #endif // !PARAM_SELECTOR_H
