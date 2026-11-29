@@ -81,7 +81,7 @@ void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT
 
 	float rect_functions_min_y = panel_y + (SCREEN_HEIGHT * 0.05);
 	float rect_functions_max_y = panel_y + (SCREEN_HEIGHT * 0.16);
-	float letter_functions_y = panel_y + (SCREEN_HEIGHT * 0.03);
+	float letter_functions_y = panel_y + (SCREEN_HEIGHT * 0.02);
 
 	ALLEGRO_COLOR color_linear = (required_function == FUNC_NONE || required_function == FUNC_LINEAR) ? c_white : c_disabled;
 	ALLEGRO_COLOR color_quadratic = (required_function == FUNC_NONE || required_function == FUNC_QUADRATIC) ? c_white : c_disabled;
