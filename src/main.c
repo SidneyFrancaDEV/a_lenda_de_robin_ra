@@ -16,7 +16,15 @@
 #include "../include/hud.h"
 #include "../include/level_manager.h"
 
+
+int trail_counter = 0;
+float trail_count_x[400] = { 0.0f };
+float trail_count_y[400] = { 0.0f };
+
 static void shoot(Arrow* arrow, const PlayerInput* input, ShotResult* shot_result) {
+    //sempre zeramos o trail count;
+    trail_counter = 0;
+
     if (input->function_type == FUNC_NONE)
         return;
 
@@ -135,10 +143,17 @@ static void playing_update(GameContext* ctx, LevelState* state,LevelDefinition* 
     if (arrow->is_flying && player->already_attack) {
         *shot_result = level_check_shot(level, arrow->pos_x, arrow->pos_y);
         if (*shot_result == SHOT_IN_FLIGHT) {
+            if (trail_counter < 400) {
+                trail_count_x[trail_counter] = arrow->pos_x;
+                trail_count_y[trail_counter] = arrow->pos_y;
+                trail_counter++;
+            }
+
             arrow->pos_x += arrow->vel;
             arrow->pos_y = calculate_trajectory(input->function_type, arrow->pos_x, input->a.value, input->b.value, input->c.value);
         }
         else {
+        
             arrow->is_flying = false;
             player->already_attack = false;
 
@@ -159,9 +174,54 @@ static void draw_box(CollisionArea area, ALLEGRO_COLOR color) {
         scale_to_screen_x(area.x_max), scale_to_screen_y(area.y_min), color);
 }
 
-static void playing_render(ALLEGRO_FONT* font, const LevelDefinition* level, PlayerSprite player, Arrow arrow, ShotResult shot_result, PlayerInput* input, LevelState state, bool already_level) {
-    if (!already_level) {
-        draw_explanation(font, &levels_context[level->function_type]); // ou passar current_level / function_type
+static void playing_render(ALLEGRO_FONT* font, const LevelDefinition* level, PlayerSprite player, Arrow arrow, ShotResult shot_result, PlayerInput* input, LevelState state) {
+    ALLEGRO_COLOR c_white = al_map_rgb(255, 255, 255);
+    ALLEGRO_COLOR c_red = al_map_rgb(250, 75, 75);
+    ALLEGRO_COLOR c_green = al_map_rgb(50, 220, 50);
+
+    al_clear_to_color(al_map_rgb(27, 63, 37));
+    render_axes(font);
+
+    for (int i = 0; i < level->obstacle_count; i++)
+        draw_box(level->obstacles[i], al_map_rgb(105, 105, 105));
+
+    //draw_box(level->target, al_map_rgb(240, 200, 20));
+    draw_player(player);
+    draw_target(level->target);
+
+
+    // DESENHA A TRILHA DE TRAJETORIA DA FLECHA
+    ALLEGRO_COLOR c_trail = al_map_rgb(165, 195, 170);
+    for (int i = 0; i < trail_counter - 1; i++) {
+        al_draw_line(
+            scale_to_screen_x(trail_count_x[i]), scale_to_screen_y(trail_count_y[i]),
+            scale_to_screen_x(trail_count_x[i + 1]), scale_to_screen_y(trail_count_y[i + 1]),
+            c_trail, 2.0f
+        );
+    }
+
+    // Mira de pre-visualizacao
+    if (!arrow.is_flying && input->function_type != FUNC_NONE && shot_result != SHOT_HIT_TARGET) {
+        ALLEGRO_COLOR c_preview = al_map_rgb(255, 240, 150);
+
+        for (float x = 0.0f; x <= 1.5f; x += 0.2f) {
+            float y = calculate_trajectory(input->function_type, x, input->a.value, input->b.value, input->c.value);
+            if (y < 0.0f || y > WORLD_MAX_Y)
+                break;
+
+            al_draw_filled_circle(scale_to_screen_x(x), scale_to_screen_y(y), 2.5f, c_preview);
+        }
+    }
+
+    ALLEGRO_COLOR arrow_color = c_white;
+    if (shot_result == SHOT_HIT_TARGET)
+        arrow_color = c_green;
+    else if (shot_result != SHOT_IN_FLIGHT)
+        arrow_color = c_red;
+
+    if ((arrow.is_flying || shot_result != SHOT_IN_FLIGHT) &&
+        arrow.pos_x <= WORLD_MAX_X && arrow.pos_y >= 0.0f && arrow.pos_y <= WORLD_MAX_Y) {
+        al_draw_filled_circle(scale_to_screen_x(arrow.pos_x), scale_to_screen_y(arrow.pos_y), 4.0f, arrow_color);
     }
     else {
         ALLEGRO_COLOR c_white = al_map_rgb(255, 255, 255);
@@ -202,6 +262,10 @@ static void playing_render(ALLEGRO_FONT* font, const LevelDefinition* level, Pla
 }
 
 static void start_level(const LevelDefinition* level, LevelState* state, PlayerInput* input, Arrow* arrow, PlayerSprite* player, float* sprite_timer, ShotResult* shot_result) {
+    //sempre zeramos o trail count;
+    trail_counter = 0;
+
+
     FunctionParams a = { level->initial_a, false, 10, -1 };
     FunctionParams b = { level->initial_b, false, 10, -1 };
     FunctionParams c = { level->initial_c, false, 10, -1 };
