@@ -172,7 +172,6 @@ static void playing_render(ALLEGRO_FONT* font, const LevelDefinition* level, Pla
         for (int i = 0; i < level->obstacle_count; i++)
             draw_box(level->obstacles[i], al_map_rgb(105, 105, 105));
 
-        //draw_box(level->target, al_map_rgb(240, 200, 20));
         draw_player(player);
         draw_target(level->target);
         render_axes(font);
@@ -245,6 +244,8 @@ int main(void) {
     ALLEGRO_FONT* font_regular = al_load_ttf_font("assets/fonts/Silkscreen-Regular.ttf", 12, 0);
     ALLEGRO_FONT* font_bold = al_load_ttf_font("assets/fonts/Silkscreen-Bold.ttf", 12, 0);
 
+    ALLEGRO_BITMAP* background_tutorial = al_load_bitmap("assets/backgrounds/tutorial.png");
+
     ALLEGRO_BITMAP* robin_sprite = al_load_bitmap("assets/sprites/robin_ra.png");
     ALLEGRO_BITMAP* mosca_sprite = al_load_bitmap("assets/sprites/mosca.png");
     ALLEGRO_BITMAP* rola_bosta_sprite = al_load_bitmap("assets/sprites/rola_bosta.png");
@@ -269,6 +270,11 @@ int main(void) {
     bool redraw = true;
     bool already_state_levels = false;
 
+    int selected_option_menu = 1;
+    int selected_level_complete_menu = 1;
+    int selected_game_win_menu = 1;
+    int selected_game_over_menu = 1;
+
     al_start_timer(timer);
 
     while (game_context.is_running && game_context.current_state != STATE_EXIT) {
@@ -283,7 +289,10 @@ int main(void) {
         GameState previous_state = game_context.current_state;
         switch (previous_state) {
         case STATE_MENU:
-            menu_process_events(&event, &game_context);
+            menu_process_events(&event, &game_context, &selected_option_menu);
+            break;
+        case STATE_TUTORIAL:
+            tutorial_process_events(&event, &game_context);
             break;
         case STATE_SELECTION:
             selection_process_events(&event, &game_context);
@@ -311,21 +320,10 @@ int main(void) {
             playing_process_events(&event, &game_context, &levels[current_level], &arrow, &shot_result, &player_input, font, &already_state_levels);
             break;
         case STATE_LEVEL_COMPLETE:
-            if (event.type == ALLEGRO_EVENT_KEY_DOWN) {
-                if (event.keyboard.keycode == ALLEGRO_KEY_ESCAPE)
-                    game_context.current_state = STATE_SELECTION;
-                else if (event.keyboard.keycode == ALLEGRO_KEY_ENTER){
-                        current_level++; 
-                        game_context.score++;
-                    if (current_level < level_count)
-                        game_context.current_state = STATE_PLAYING;
-                    else
-                        game_context.current_state = STATE_GAME_WIN;
-                }
-            }
+            level_complete_process_events(&event, &game_context, &current_level, &selected_level_complete_menu);
             break;
         case STATE_GAME_OVER:
-            game_over_process_events(&event, &game_context, &level_state);
+            game_over_process_events(&event, &game_context, &level_state, &game_over_process_events);
             break;
         default:
             break;
@@ -354,26 +352,30 @@ int main(void) {
 
             switch (game_context.current_state) {
             case STATE_MENU:
-                menu_render(font_menu);
+                menu_render(font_bold, font_menu, selected_option_menu);
+                break;
+            case STATE_TUTORIAL:
+                tutorial_render(background_tutorial);
                 break;
             case STATE_SELECTION:
-                select_level(font_menu, game_context);
+                select_level_render(font_menu, game_context);
                 break;
             case STATE_PLAYING:
-
-            case STATE_LEVEL_COMPLETE:
                 playing_render(font_regular, &levels[current_level], robin_ra, arrow, shot_result, &player_input, level_state, already_state_levels);
                 break;
+            case STATE_LEVEL_COMPLETE:
+                //ajustar aqui
+                level_complete_render(font_bold, font_menu, selected_level_complete_menu);
+                break;
             case STATE_GAME_WIN:
-                game_win_render(font_bold, level_state.current_score);
+                game_win_render(font_bold, font_menu, selected_game_win_menu, level_state.current_score);
                 break;
             case STATE_GAME_OVER:
-                game_over_render(font_bold);
+                game_over_render(font_bold, font_menu, selected_game_over_menu);
                 break;
             default:
                 break;
             }
-
             al_flip_display();
         }
     }
@@ -382,6 +384,9 @@ int main(void) {
     al_destroy_bitmap(mosca_sprite);
     al_destroy_bitmap(rola_bosta_sprite);
     al_destroy_font(font);
+    al_destroy_font(font_regular);
+    al_destroy_font(font_bold);
+    al_destroy_font(font_menu);
     al_destroy_timer(timer);
     al_destroy_display(display);
     al_destroy_event_queue(event_queue);

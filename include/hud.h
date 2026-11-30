@@ -10,7 +10,6 @@
 #define TOP_PANEL_HEIGHT 50.0f
 #define BOTTOM_PANEL_HEIGHT 150.0f
 
-
 typedef struct {
 	FunctionType function_type;
 	FunctionParams a, b, c;
