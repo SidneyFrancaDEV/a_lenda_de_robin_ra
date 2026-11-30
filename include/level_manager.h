@@ -3,7 +3,17 @@
 
 #include <stdbool.h>
 #include <allegro5/allegro5.h>
+#include <allegro5/allegro_font.h>
 #include "math_engine.h"
+
+typedef struct {
+    const char* title;
+    const char* history;
+    const char* explanation_a;
+    const char* explanation_b;
+    const char* explanation_c;
+    bool status;
+} LevelExplanation;
 
 typedef struct {
     float x;
@@ -45,5 +55,7 @@ typedef enum {
 extern LevelDefinition levels[];
 extern const int level_count;
 ShotResult level_check_shot(const LevelDefinition* level, float x, float y);
+extern LevelExplanation levels_context[];
+void draw_explanation(ALLEGRO_FONT* font, LevelExplanation* levels_context);
 
 #endif

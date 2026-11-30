@@ -4,6 +4,7 @@
 #include <allegro5/allegro5.h>
 #include <allegro5/allegro_primitives.h>
 #include <allegro5/allegro_font.h>
+#include <allegro5/allegro_ttf.h>
 #include <allegro5/allegro_image.h>
 #include <allegro5/mouse.h>
 
@@ -33,70 +34,81 @@ static void shoot(Arrow* arrow, const PlayerInput* input, ShotResult* shot_resul
     *shot_result = SHOT_IN_FLIGHT;
 }
 
-static void playing_process_events(ALLEGRO_EVENT* event, GameContext* ctx, const LevelDefinition* level, Arrow* arrow, ShotResult* shot_result, PlayerInput* player_input, ALLEGRO_FONT* font) {
-    if (event->type == ALLEGRO_EVENT_KEY_DOWN && event->keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
-        ctx->current_state = STATE_MENU;
-        return;
+static void playing_process_events(ALLEGRO_EVENT* event, GameContext* ctx, const LevelDefinition* level, Arrow* arrow, ShotResult* shot_result, PlayerInput* player_input, ALLEGRO_FONT* font, bool* already_state) {
+    if (!(*already_state)) {
+        if (event->type == ALLEGRO_EVENT_KEY_DOWN && event->keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
+            ctx->current_state = STATE_SELECTION;
+            return;
+        }
+        else if (event->type == ALLEGRO_EVENT_KEY_DOWN && event->keyboard.keycode == ALLEGRO_KEY_ENTER)
+            *already_state = true;
     }
-
-    if (arrow->is_flying)
-        return;
-
-    if (event->type == ALLEGRO_EVENT_KEY_DOWN) {
-        switch (event->keyboard.keycode) {
-        case ALLEGRO_KEY_1:
-        case ALLEGRO_KEY_2:
-        case ALLEGRO_KEY_3:
-        case ALLEGRO_KEY_4:
-        case ALLEGRO_KEY_5:
-            if (level->function_type == FUNC_NONE)
-                player_input->function_type = (FunctionType)(FUNC_LINEAR + event->keyboard.keycode - ALLEGRO_KEY_1);
-            break;
-        case ALLEGRO_KEY_A:
-            player_input->select_param = (player_input->select_param == 1) ? 0 : 1;
-            break;
-        case ALLEGRO_KEY_B:
-            player_input->select_param = (player_input->select_param == 2) ? 0 : 2;
-            break;
-        case ALLEGRO_KEY_C:
-            player_input->select_param = (player_input->select_param == 3) ? 0 : 3;
-            break;
-        case ALLEGRO_KEY_SPACE:
-            shoot(arrow, player_input, shot_result);
-            break;
-        }
-    }
-
-    if (event->type == ALLEGRO_EVENT_MOUSE_BUTTON_DOWN && event->mouse.button == 1) {
-        float mouse_x = (float)event->mouse.x;
-        float mouse_y = (float)event->mouse.y;
-
-        if (level->function_type == FUNC_NONE) {
-            FunctionType selected = verification_mouse_click_function_type(mouse_x, mouse_y);
-            if (selected != FUNC_NONE)
-                player_input->function_type = selected;
+    else {
+        if (event->type == ALLEGRO_EVENT_KEY_DOWN && event->keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
+            ctx->current_state = STATE_SELECTION;
+            *already_state = false;
+            return;
         }
 
-        verification_mouse_click_params(font, player_input, mouse_x, mouse_y);
+        if (arrow->is_flying)
+            return;
 
-        int button = verification_mouse_click_buttons(mouse_x, mouse_y);
-        switch (button) {
-        case 1:
-        case 2: {
-            float step_in_tenths = (button == 1) ? 1.0f : -1.0f;
-            if (player_input->select_param == 1)
-                player_input->a.value = roundf(player_input->a.value * 10.0f + step_in_tenths) / 10.0f;
-            if (player_input->select_param == 2)
-                player_input->b.value = roundf(player_input->b.value * 10.0f + step_in_tenths) / 10.0f;
-            if (player_input->select_param == 3)
-                player_input->c.value = roundf(player_input->c.value * 10.0f + step_in_tenths) / 10.0f;
-            break;
+        if (event->type == ALLEGRO_EVENT_KEY_DOWN) {
+            switch (event->keyboard.keycode) {
+            case ALLEGRO_KEY_1:
+            case ALLEGRO_KEY_2:
+            case ALLEGRO_KEY_3:
+            case ALLEGRO_KEY_4:
+            case ALLEGRO_KEY_5:
+                if (level->function_type == FUNC_NONE)
+                    player_input->function_type = (FunctionType)(FUNC_LINEAR + event->keyboard.keycode - ALLEGRO_KEY_1);
+                break;
+            case ALLEGRO_KEY_A:
+                player_input->select_param = (player_input->select_param == 1) ? 0 : 1;
+                break;
+            case ALLEGRO_KEY_B:
+                player_input->select_param = (player_input->select_param == 2) ? 0 : 2;
+                break;
+            case ALLEGRO_KEY_C:
+                player_input->select_param = (player_input->select_param == 3) ? 0 : 3;
+                break;
+            case ALLEGRO_KEY_SPACE:
+                shoot(arrow, player_input, shot_result);
+                break;
+            }
         }
-        case 3:
-            shoot(arrow, player_input, shot_result);
-            break;
+
+        if (event->type == ALLEGRO_EVENT_MOUSE_BUTTON_DOWN && event->mouse.button == 1) {
+            float mouse_x = (float)event->mouse.x;
+            float mouse_y = (float)event->mouse.y;
+
+            if (level->function_type == FUNC_NONE) {
+                FunctionType selected = verification_mouse_click_function_type(mouse_x, mouse_y);
+                if (selected != FUNC_NONE)
+                    player_input->function_type = selected;
+            }
+
+            verification_mouse_click_params(font, player_input, mouse_x, mouse_y);
+
+            int button = verification_mouse_click_buttons(mouse_x, mouse_y);
+            switch (button) {
+            case 1:
+            case 2: {
+                float step_in_tenths = (button == 1) ? 1.0f : -1.0f;
+                if (player_input->select_param == 1)
+                    player_input->a.value = roundf(player_input->a.value * 10.0f + step_in_tenths) / 10.0f;
+                if (player_input->select_param == 2)
+                    player_input->b.value = roundf(player_input->b.value * 10.0f + step_in_tenths) / 10.0f;
+                if (player_input->select_param == 3)
+                    player_input->c.value = roundf(player_input->c.value * 10.0f + step_in_tenths) / 10.0f;
+                break;
+            }
+            case 3:
+                shoot(arrow, player_input, shot_result);
+                break;
+            }
         }
-    }
+    }  
 }
 
 static void playing_update(GameContext* ctx, LevelState* state,LevelDefinition* level, Arrow* arrow, const PlayerInput* input, PlayerSprite* player, float* sprite_timer, ShotResult* shot_result) {
@@ -211,18 +223,42 @@ static void playing_render(ALLEGRO_FONT* font, const LevelDefinition* level, Pla
         arrow.pos_x <= WORLD_MAX_X && arrow.pos_y >= 0.0f && arrow.pos_y <= WORLD_MAX_Y) {
         al_draw_filled_circle(scale_to_screen_x(arrow.pos_x), scale_to_screen_y(arrow.pos_y), 4.0f, arrow_color);
     }
+    else {
+        ALLEGRO_COLOR c_white = al_map_rgb(255, 255, 255);
+        ALLEGRO_COLOR c_red = al_map_rgb(250, 75, 75);
+        ALLEGRO_COLOR c_green = al_map_rgb(50, 220, 50);
 
-    al_draw_text(font, c_white, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 10, ALLEGRO_ALIGN_CENTER, level->objective);
-    if (shot_result == SHOT_HIT_TARGET)
-        al_draw_text(font, c_green, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 28, ALLEGRO_ALIGN_CENTER, "Alvo acertado! [ENTER] Continuar");
-    else if (shot_result == SHOT_HIT_OBSTACLE)
-        al_draw_text(font, c_red, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 28, ALLEGRO_ALIGN_CENTER, "A flecha bateu no obstaculo.");
-    else if (shot_result == SHOT_MISSED)
-        al_draw_text(font, c_red, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 28, ALLEGRO_ALIGN_CENTER, "A flecha saiu do campo sem acertar.");
-    else if (arrow.is_flying && arrow.pos_x == 0.0f)
-        al_draw_text(font, c_white, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 28, ALLEGRO_ALIGN_CENTER, "Preparando disparo...");
+        al_clear_to_color(al_map_rgb(27, 63, 37));
+        for (int i = 0; i < level->obstacle_count; i++)
+            draw_box(level->obstacles[i], al_map_rgb(105, 105, 105));
 
-    render_hud(level->title, input, font, state, input->function_type, level->function_type);
+        draw_player(player);
+        draw_target(level->target);
+        render_axes(font);
+
+        ALLEGRO_COLOR arrow_color = c_white;
+        if (shot_result == SHOT_HIT_TARGET)
+            arrow_color = c_green;
+        else if (shot_result != SHOT_IN_FLIGHT)
+            arrow_color = c_red;
+
+        if ((arrow.is_flying || shot_result != SHOT_IN_FLIGHT) &&
+            arrow.pos_x <= WORLD_MAX && arrow.pos_y >= 0.0f && arrow.pos_y <= WORLD_MAX) {
+            al_draw_filled_circle(scale_to_screen_x(arrow.pos_x), scale_to_screen_y(arrow.pos_y), 4.0f, arrow_color);
+        }
+
+        al_draw_text(font, c_white, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 10, ALLEGRO_ALIGN_CENTER, level->objective);
+        if (shot_result == SHOT_HIT_TARGET)
+            al_draw_text(font, c_green, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 28, ALLEGRO_ALIGN_CENTER, "Alvo acertado! [ENTER] Continuar");
+        else if (shot_result == SHOT_HIT_OBSTACLE)
+            al_draw_text(font, c_red, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 28, ALLEGRO_ALIGN_CENTER, "A flecha bateu no obstaculo.");
+        else if (shot_result == SHOT_MISSED)
+            al_draw_text(font, c_red, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 28, ALLEGRO_ALIGN_CENTER, "A flecha saiu do campo sem acertar.");
+        else if (arrow.is_flying && arrow.pos_x == 0.0f)
+            al_draw_text(font, c_white, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 28, ALLEGRO_ALIGN_CENTER, "Preparando disparo...");
+
+        render_hud(level->title, input, font, state, input->function_type, level->function_type);
+    }
 }
 
 static void start_level(const LevelDefinition* level, LevelState* state, PlayerInput* input, Arrow* arrow, PlayerSprite* player, float* sprite_timer, ShotResult* shot_result) {
@@ -257,6 +293,7 @@ int main(void) {
     al_init_primitives_addon();
     al_init_image_addon();
     al_init_font_addon();
+    al_init_ttf_addon();
     al_install_keyboard();
     al_install_mouse();
 
@@ -266,6 +303,12 @@ int main(void) {
     al_register_event_source(event_queue, al_get_mouse_event_source());
     al_register_event_source(event_queue, al_get_display_event_source(display));
     al_register_event_source(event_queue, al_get_timer_event_source(timer));
+
+    ALLEGRO_FONT* font_menu = al_load_ttf_font("assets/fonts/PressStart2P-Regular.ttf", 12, 0);
+    ALLEGRO_FONT* font_regular = al_load_ttf_font("assets/fonts/Silkscreen-Regular.ttf", 12, 0);
+    ALLEGRO_FONT* font_bold = al_load_ttf_font("assets/fonts/Silkscreen-Bold.ttf", 12, 0);
+
+    ALLEGRO_BITMAP* background_tutorial = al_load_bitmap("assets/backgrounds/tutorial.png");
 
     ALLEGRO_BITMAP* robin_sprite = al_load_bitmap("assets/sprites/robin_ra.png");
     ALLEGRO_BITMAP* mosca_sprite = al_load_bitmap("assets/sprites/mosca.png");
@@ -289,6 +332,12 @@ int main(void) {
     ShotResult shot_result = SHOT_IN_FLIGHT;
 
     bool redraw = true;
+    bool already_state_levels = false;
+
+    int selected_option_menu = 1;
+    int selected_level_complete_menu = 1;
+    int selected_game_win_menu = 1;
+    int selected_game_over_menu = 1;
 
     al_start_timer(timer);
 
@@ -304,7 +353,10 @@ int main(void) {
         GameState previous_state = game_context.current_state;
         switch (previous_state) {
         case STATE_MENU:
-            menu_process_events(&event, &game_context);
+            menu_process_events(&event, &game_context, &selected_option_menu);
+            break;
+        case STATE_TUTORIAL:
+            tutorial_process_events(&event, &game_context);
             break;
         case STATE_SELECTION:
             selection_process_events(&event, &game_context);
@@ -329,24 +381,13 @@ int main(void) {
             }
             break;
         case STATE_PLAYING:
-            playing_process_events(&event, &game_context, &levels[current_level], &arrow, &shot_result, &player_input, font);
+            playing_process_events(&event, &game_context, &levels[current_level], &arrow, &shot_result, &player_input, font, &already_state_levels);
             break;
         case STATE_LEVEL_COMPLETE:
-            if (event.type == ALLEGRO_EVENT_KEY_DOWN) {
-                if (event.keyboard.keycode == ALLEGRO_KEY_ESCAPE)
-                    game_context.current_state = STATE_SELECTION;
-                else if (event.keyboard.keycode == ALLEGRO_KEY_ENTER){
-                        current_level++; 
-                        game_context.score++;
-                    if (current_level < level_count)
-                        game_context.current_state = STATE_PLAYING;
-                    else
-                        game_context.current_state = STATE_GAME_WIN;
-                }
-            }
+            level_complete_process_events(&event, &game_context, &current_level, &selected_level_complete_menu);
             break;
         case STATE_GAME_OVER:
-            game_over_process_events(&event, &game_context, &level_state);
+            game_over_process_events(&event, &game_context, &level_state, &game_over_process_events);
             break;
         default:
             break;
@@ -375,26 +416,30 @@ int main(void) {
 
             switch (game_context.current_state) {
             case STATE_MENU:
-                menu_render(font);
+                menu_render(font_bold, font_menu, selected_option_menu);
+                break;
+            case STATE_TUTORIAL:
+                tutorial_render(background_tutorial);
                 break;
             case STATE_SELECTION:
-                select_level(font, game_context);
+                select_level_render(font_menu, game_context);
                 break;
             case STATE_PLAYING:
-
+                playing_render(font_regular, &levels[current_level], robin_ra, arrow, shot_result, &player_input, level_state, already_state_levels);
+                break;
             case STATE_LEVEL_COMPLETE:
-                playing_render(font, &levels[current_level], robin_ra, arrow, shot_result, &player_input, level_state);
+                //ajustar aqui
+                level_complete_render(font_bold, font_menu, selected_level_complete_menu);
                 break;
             case STATE_GAME_WIN:
-                game_win_render(font, level_state.current_score);
+                game_win_render(font_bold, font_menu, selected_game_win_menu, level_state.current_score);
                 break;
             case STATE_GAME_OVER:
-                game_over_render(font);
+                game_over_render(font_bold, font_menu, selected_game_over_menu);
                 break;
             default:
                 break;
             }
-
             al_flip_display();
         }
     }
@@ -403,6 +448,9 @@ int main(void) {
     al_destroy_bitmap(mosca_sprite);
     al_destroy_bitmap(rola_bosta_sprite);
     al_destroy_font(font);
+    al_destroy_font(font_regular);
+    al_destroy_font(font_bold);
+    al_destroy_font(font_menu);
     al_destroy_timer(timer);
     al_destroy_display(display);
     al_destroy_event_queue(event_queue);
