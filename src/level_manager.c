@@ -34,37 +34,37 @@ LevelDefinition levels[] = {
     {
         "O DISPARO CERTEIRO", "pensar depois",
         FUNC_LINEAR, -0.1f, 0.4f, 0.5f,
-        {0.0f, 0.0f, 0.0f, 0.0f, NULL},
+        {0.0f, 0.0f, 0.0f, 0.0f, 0, NULL},
         level_1_obstacles, ARRAY_COUNT(level_1_obstacles), 0
     },
     {
         "O IMPACTO DA PARÁBOLA", "pensar depois",
         FUNC_QUADRATIC, -1.5f, 6.0f, 0.5f,
-        {0.0f, 0.0f, 0.0f, 0.0f, NULL},
+        {0.0f, 0.0f, 0.0f, 0.0f, 0, NULL},
         level_2_obstacles, ARRAY_COUNT(level_2_obstacles), 1
     },
     {
         "A ASCENSÃO IMPLACÁVEL", "pensar depois",
         FUNC_EXPONENTIAL, -1.5f, 6.0f, 0.5f,
-        {0.0f, 0.0f, 0.0f, 0.0f, NULL},
-        level_2_obstacles, ARRAY_COUNT(level_3_obstacles), 2
+        {0.0f, 0.0f, 0.0f, 0.0f, 0, NULL},
+        level_3_obstacles, ARRAY_COUNT(level_3_obstacles), 2
     },
     {
         "O FREIO DA GRAVIDADE", "pensar depois",
         FUNC_LOGARITHMIC, -1.5f, 6.0f, 0.5f,
-        {0.0f, 0.0f, 0.0f, 0.0f, NULL},
-        level_2_obstacles, ARRAY_COUNT(level_4_obstacles), 3
+        {0.0f, 0.0f, 0.0f, 0.0f, 0, NULL},
+        level_4_obstacles, ARRAY_COUNT(level_4_obstacles), 3
     },
     {
         "A DANÇA DAS ONDAS", "pensar depois",
         FUNC_SINUSOIDAL, -1.5f, 6.0f, 0.5f,
-        {0.0f, 0.0f, 0.0f, 0.0f, NULL},
-        level_2_obstacles, ARRAY_COUNT(level_5_obstacles), 4
+        {0.0f, 0.0f, 0.0f, 0.0f, 0, NULL},
+        level_5_obstacles, ARRAY_COUNT(level_5_obstacles), 4
     },
     {
         "A EQUAÇÃO DO CAOS", "pensar depois",
         FUNC_NONE, 0.0f, 0.0f, 0.0f,
-        {0.0f, 0.0f, 0.0f, 0.0f, NULL},
+        {0.0f, 0.0f, 0.0f, 0.0f, 0, NULL},
         level_6_obstacles, ARRAY_COUNT(level_6_obstacles), 5
     }
 };

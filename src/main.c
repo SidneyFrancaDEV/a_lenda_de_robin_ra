@@ -40,8 +40,10 @@ static void playing_process_events(ALLEGRO_EVENT* event, GameContext* ctx, const
             ctx->current_state = STATE_SELECTION;
             return;
         }
-        else if (event->type == ALLEGRO_EVENT_KEY_DOWN && event->keyboard.keycode == ALLEGRO_KEY_ENTER)
+        else if ((event->type == ALLEGRO_EVENT_KEY_DOWN && event->keyboard.keycode == ALLEGRO_KEY_ENTER) ||
+                 (event->type == ALLEGRO_EVENT_MOUSE_BUTTON_DOWN && event->mouse.button == 1)) {
             *already_state = true;
+        }
     }
     else {
         if (event->type == ALLEGRO_EVENT_KEY_DOWN && event->keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
@@ -174,7 +176,12 @@ static void draw_box(CollisionArea area, ALLEGRO_COLOR color) {
         scale_to_screen_x(area.x_max), scale_to_screen_y(area.y_min), color);
 }
 
-static void playing_render(ALLEGRO_FONT* font, const LevelDefinition* level, PlayerSprite player, Arrow arrow, ShotResult shot_result, PlayerInput* input, LevelState state) {
+static void playing_render(ALLEGRO_FONT* font, const LevelDefinition* level, PlayerSprite player, Arrow arrow, ShotResult shot_result, PlayerInput* input, LevelState state, bool already_level) {
+    if (!already_level) {
+        draw_explanation(font, &levels_context[level->function_type]);
+        return;
+    }
+
     ALLEGRO_COLOR c_white = al_map_rgb(255, 255, 255);
     ALLEGRO_COLOR c_red = al_map_rgb(250, 75, 75);
     ALLEGRO_COLOR c_green = al_map_rgb(50, 220, 50);
@@ -188,7 +195,6 @@ static void playing_render(ALLEGRO_FONT* font, const LevelDefinition* level, Pla
     //draw_box(level->target, al_map_rgb(240, 200, 20));
     draw_player(player);
     draw_target(level->target);
-
 
     // DESENHA A TRILHA DE TRAJETORIA DA FLECHA
     ALLEGRO_COLOR c_trail = al_map_rgb(165, 195, 170);
@@ -223,42 +229,18 @@ static void playing_render(ALLEGRO_FONT* font, const LevelDefinition* level, Pla
         arrow.pos_x <= WORLD_MAX_X && arrow.pos_y >= 0.0f && arrow.pos_y <= WORLD_MAX_Y) {
         al_draw_filled_circle(scale_to_screen_x(arrow.pos_x), scale_to_screen_y(arrow.pos_y), 4.0f, arrow_color);
     }
-    else {
-        ALLEGRO_COLOR c_white = al_map_rgb(255, 255, 255);
-        ALLEGRO_COLOR c_red = al_map_rgb(250, 75, 75);
-        ALLEGRO_COLOR c_green = al_map_rgb(50, 220, 50);
 
-        al_clear_to_color(al_map_rgb(27, 63, 37));
-        for (int i = 0; i < level->obstacle_count; i++)
-            draw_box(level->obstacles[i], al_map_rgb(105, 105, 105));
+    al_draw_text(font, c_white, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 10, ALLEGRO_ALIGN_CENTER, level->objective);
+    if (shot_result == SHOT_HIT_TARGET)
+        al_draw_text(font, c_green, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 28, ALLEGRO_ALIGN_CENTER, "Alvo acertado! [ENTER] Continuar");
+    else if (shot_result == SHOT_HIT_OBSTACLE)
+        al_draw_text(font, c_red, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 28, ALLEGRO_ALIGN_CENTER, "A flecha bateu no obstaculo.");
+    else if (shot_result == SHOT_MISSED)
+        al_draw_text(font, c_red, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 28, ALLEGRO_ALIGN_CENTER, "A flecha saiu do campo sem acertar.");
+    else if (arrow.is_flying && arrow.pos_x == 0.0f)
+        al_draw_text(font, c_white, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 28, ALLEGRO_ALIGN_CENTER, "Preparando disparo...");
 
-        draw_player(player);
-        draw_target(level->target);
-        render_axes(font);
-
-        ALLEGRO_COLOR arrow_color = c_white;
-        if (shot_result == SHOT_HIT_TARGET)
-            arrow_color = c_green;
-        else if (shot_result != SHOT_IN_FLIGHT)
-            arrow_color = c_red;
-
-        if ((arrow.is_flying || shot_result != SHOT_IN_FLIGHT) &&
-            arrow.pos_x <= WORLD_MAX && arrow.pos_y >= 0.0f && arrow.pos_y <= WORLD_MAX) {
-            al_draw_filled_circle(scale_to_screen_x(arrow.pos_x), scale_to_screen_y(arrow.pos_y), 4.0f, arrow_color);
-        }
-
-        al_draw_text(font, c_white, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 10, ALLEGRO_ALIGN_CENTER, level->objective);
-        if (shot_result == SHOT_HIT_TARGET)
-            al_draw_text(font, c_green, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 28, ALLEGRO_ALIGN_CENTER, "Alvo acertado! [ENTER] Continuar");
-        else if (shot_result == SHOT_HIT_OBSTACLE)
-            al_draw_text(font, c_red, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 28, ALLEGRO_ALIGN_CENTER, "A flecha bateu no obstaculo.");
-        else if (shot_result == SHOT_MISSED)
-            al_draw_text(font, c_red, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 28, ALLEGRO_ALIGN_CENTER, "A flecha saiu do campo sem acertar.");
-        else if (arrow.is_flying && arrow.pos_x == 0.0f)
-            al_draw_text(font, c_white, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 28, ALLEGRO_ALIGN_CENTER, "Preparando disparo...");
-
-        render_hud(level->title, input, font, state, input->function_type, level->function_type);
-    }
+    render_hud(level->title, input, font, state, input->function_type, level->function_type);
 }
 
 static void start_level(const LevelDefinition* level, LevelState* state, PlayerInput* input, Arrow* arrow, PlayerSprite* player, float* sprite_timer, ShotResult* shot_result) {
@@ -373,21 +355,16 @@ int main(void) {
             }
             break;
         case STATE_GAME_WIN:
-            if (event.type == ALLEGRO_EVENT_KEY_DOWN) {
-                if (event.keyboard.keycode == ALLEGRO_KEY_ESCAPE)
-                    game_context.current_state = STATE_MENU;
-                else if (event.keyboard.keycode == ALLEGRO_KEY_ENTER)
-                    game_context.current_state = STATE_PLAYING;
-            }
+            game_win_process_events(&event, &game_context, &level_state, &selected_game_win_menu);
             break;
         case STATE_PLAYING:
-            playing_process_events(&event, &game_context, &levels[current_level], &arrow, &shot_result, &player_input, font, &already_state_levels);
+            playing_process_events(&event, &game_context, &levels[current_level], &arrow, &shot_result, &player_input, font_regular, &already_state_levels);
             break;
         case STATE_LEVEL_COMPLETE:
             level_complete_process_events(&event, &game_context, &current_level, &selected_level_complete_menu);
             break;
         case STATE_GAME_OVER:
-            game_over_process_events(&event, &game_context, &level_state, &game_over_process_events);
+            game_over_process_events(&event, &game_context, &level_state, &selected_game_over_menu);
             break;
         default:
             break;
@@ -400,6 +377,9 @@ int main(void) {
                     current_level = 0;
                     level_state.current_score = 0;
                     /// ao inves de zerar vamos pensar em colocar alguma imagem do robin_ra com a princesa
+                }
+                if (previous_state != STATE_GAME_OVER) {
+                    already_state_levels = false;
                 }
                 start_level(&levels[current_level], &level_state, &player_input, &arrow, &robin_ra, &sprite_timer, &shot_result);
             }
@@ -444,6 +424,7 @@ int main(void) {
         }
     }
 
+    al_destroy_bitmap(background_tutorial);
     al_destroy_bitmap(robin_sprite);
     al_destroy_bitmap(mosca_sprite);
     al_destroy_bitmap(rola_bosta_sprite);

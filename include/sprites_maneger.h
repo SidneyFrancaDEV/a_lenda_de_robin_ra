@@ -5,6 +5,7 @@
 #define LINES_ROBIN_RA_SPRITE 4
 
 #include <allegro5/allegro5.h>
+#include "level_manager.h"
 
 typedef enum {
     DEFAULT = 0,
@@ -36,6 +37,8 @@ typedef struct Arrow {
 } Arrow;
 
 void draw_player(PlayerSprite player);
+void draw_target(CollisionTargetArea target);
 void destroy_player(PlayerSprite* player);
+void destroy_target(CollisionTargetArea* target);
 
 #endif
