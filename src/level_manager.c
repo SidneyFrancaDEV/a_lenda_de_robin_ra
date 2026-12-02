@@ -174,7 +174,7 @@ void draw_explanation(ALLEGRO_FONT* font, LevelExplanation* levels_context) {
     float text_max_w = box_w - (padding * 2.0f);
     float line_h = (float)al_get_font_line_height(font) + 5.0f;
 
-    al_clear_to_color(al_map_rgb(20, 20, 30));
+    al_clear_to_color(al_map_rgb(0, 0, 0));
 
     ALLEGRO_COLOR back_ground_panel = al_map_rgb(20, 38, 26);
     ALLEGRO_COLOR border = al_map_rgb(235, 195, 55);
