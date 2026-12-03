@@ -7,7 +7,7 @@
 #include <allegro5/allegro_primitives.h>
 #include <allegro5/allegro_font.h>
 
-void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT* font, LevelState state, FunctionType function_type, FunctionType required_function, ALLEGRO_BITMAP* arrow_sprites) {
+void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT* font, ALLEGRO_FONT* tittle, LevelState state, FunctionType function_type, FunctionType required_function, ALLEGRO_BITMAP* arrow_sprites) {
 
 	ALLEGRO_COLOR c_black_green = al_map_rgb(20, 38, 26);
 	ALLEGRO_COLOR c_green = al_map_rgb(45, 86, 59);
@@ -16,14 +16,33 @@ void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT
 	ALLEGRO_COLOR c_selected = al_map_rgb(235, 195, 55);
 	ALLEGRO_COLOR c_disabled = al_map_rgb(110, 110, 110);
 
-	//TOP_PANEL
-	al_draw_filled_rectangle(0, 0, SCREEN_WIDTH, TOP_PANEL_HEIGHT, c_black_green);
-	al_draw_line(0, TOP_PANEL_HEIGHT, SCREEN_WIDTH, TOP_PANEL_HEIGHT, c_yellow, 3.0f);
-	al_draw_textf(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH/2, (TOP_PANEL_HEIGHT/2) - al_get_font_line_height(font), ALLEGRO_ALIGN_CENTER, "%s", title_level);
-	al_draw_textf(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH * 0.9, (TOP_PANEL_HEIGHT / 2) - al_get_font_line_height(font), ALLEGRO_ALIGN_CENTER, "Pontuação : %d", state.current_score);
-	al_draw_textf(font, al_map_rgb(255, 255, 255), SCREEN_WIDTH * 0.1, (TOP_PANEL_HEIGHT / 2) - al_get_font_line_height(font), ALLEGRO_ALIGN_CENTER, "Disparos : %d", state.current_lives);
+	// TOP_PANEL
 
-	//DOWM_PAINEL
+	float top_font_y = (TOP_PANEL_HEIGHT / 2.0f) -al_get_font_line_height(font) / 2.0f;
+	al_draw_filled_rectangle(0, 0, SCREEN_WIDTH, TOP_PANEL_HEIGHT, c_black_green);
+	al_draw_line(0, TOP_PANEL_HEIGHT,SCREEN_WIDTH, TOP_PANEL_HEIGHT,c_yellow, 3.0f);
+
+	// PAINEL DE DISPAROS
+	float shots_x1 = SCREEN_WIDTH * 0.035f;
+	float shots_x2 = SCREEN_WIDTH * 0.18f;
+	float y1 = TOP_PANEL_HEIGHT * 0.20f;
+	float y2 = TOP_PANEL_HEIGHT * 0.80f;
+
+	al_draw_filled_rectangle(shots_x1, y1, shots_x2, y2, c_green);
+	al_draw_rectangle(shots_x1, y1, shots_x2, y2, c_yellow, 1);
+	al_draw_textf(font, c_white,(shots_x1 + shots_x2) / 2.0f, top_font_y,ALLEGRO_ALIGN_CENTER, "DISPAROS : %d", state.current_lives);
+
+	// TITULO DA FASE
+	al_draw_textf(tittle, c_yellow, SCREEN_WIDTH / 2.0f, top_font_y, ALLEGRO_ALIGN_CENTER, "%s", title_level);
+
+	//PONTUACAO
+	float score_x1 = SCREEN_WIDTH * 0.82f;
+	float score_x2 = SCREEN_WIDTH * 0.965f;
+
+	al_draw_filled_rectangle(score_x1, y1, score_x2, y2, c_green);
+	al_draw_rectangle(score_x1, y1, score_x2, y2, c_yellow, 1);
+	al_draw_textf(font, c_white,(score_x1 + score_x2) / 2.0f, top_font_y,ALLEGRO_ALIGN_CENTER, "PONTUACAO : %d", state.current_score);
+
 
 	int panel_y = SCREEN_HEIGHT - BOTTOM_PANEL_HEIGHT;
 	float params_and_text_functions_x = SCREEN_WIDTH / 1.6;
@@ -31,25 +50,30 @@ void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT
 	al_draw_filled_rectangle(0, panel_y, SCREEN_WIDTH, SCREEN_HEIGHT, c_black_green);
 	al_draw_line(0, panel_y, SCREEN_WIDTH, panel_y, c_yellow, 3.0f);
 
+	float param_min_x = SCREEN_WIDTH * 0.62f;
+	float param_max_x = SCREEN_WIDTH * 0.82f;
+
+	float param_between = (param_min_x + param_max_x) / 2;
+
 	switch (function_type)
 	{
 	case FUNC_NONE:
-		al_draw_textf(font, c_white, params_and_text_functions_x, panel_y + (SCREEN_HEIGHT * 0.03), ALLEGRO_ALIGN_LEFT, "NENHUMA FUNÇÃO SELECIONADA");
+		al_draw_textf(font, c_white, param_between, panel_y + (SCREEN_HEIGHT * 0.015), ALLEGRO_ALIGN_CENTER, "NENHUMA FUNÇÃO SELECIONADA");
 			break;
 	case FUNC_LINEAR:
-		al_draw_textf(font, c_selected, params_and_text_functions_x, panel_y + (SCREEN_HEIGHT * 0.03), ALLEGRO_ALIGN_LEFT, "f(x) = (a * x) + b");
+		al_draw_textf(font, c_selected, param_between, panel_y + (SCREEN_HEIGHT * 0.015), ALLEGRO_ALIGN_CENTER, "f(x) = (a * x) + b");
 		break;
 	case FUNC_QUADRATIC:
-		al_draw_textf(font, c_selected, params_and_text_functions_x, panel_y + (SCREEN_HEIGHT * 0.03), ALLEGRO_ALIGN_LEFT, "f(x) = ax² + bx + c");
+		al_draw_textf(font, c_selected, param_between, panel_y + (SCREEN_HEIGHT * 0.015), ALLEGRO_ALIGN_CENTER, "f(x) = ax² + bx + c");
 		break;
 	case FUNC_EXPONENTIAL:
-		al_draw_textf(font, c_selected, params_and_text_functions_x, panel_y + (SCREEN_HEIGHT * 0.03), ALLEGRO_ALIGN_LEFT, "f(x) = a · b^x + c");
+		al_draw_textf(font, c_selected, param_between, panel_y + (SCREEN_HEIGHT * 0.015), ALLEGRO_ALIGN_CENTER, "f(x) = a · b^x + c");
 		break;
 	case FUNC_LOGARITHMIC:
-		al_draw_textf(font, c_selected, params_and_text_functions_x, panel_y + (SCREEN_HEIGHT * 0.03), ALLEGRO_ALIGN_LEFT, "f(x) = a·ln(bx + 1) + c");
+		al_draw_textf(font, c_selected, param_between, panel_y + (SCREEN_HEIGHT * 0.015), ALLEGRO_ALIGN_CENTER, "f(x) = a·ln(bx + 1) + c");
 		break;
 	case FUNC_SINUSOIDAL:
-		al_draw_textf(font, c_selected, params_and_text_functions_x, panel_y + (SCREEN_HEIGHT * 0.03), ALLEGRO_ALIGN_LEFT, "f(x) = a . sin(bx) + c");
+		al_draw_textf(font, c_selected, param_between, panel_y + (SCREEN_HEIGHT * 0.015), ALLEGRO_ALIGN_CENTER, "f(x) = a . sin(bx) + c");
 		break;
 	}
 	
@@ -57,33 +81,77 @@ void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT
 	ALLEGRO_COLOR color_b = (player_input->select_param == 2) ? c_selected : c_white;
 	ALLEGRO_COLOR color_c = (player_input->select_param == 3) ? c_selected : c_white;
 
-	al_draw_textf(font, color_a, params_and_text_functions_x, panel_y + (SCREEN_HEIGHT * 0.08), ALLEGRO_ALIGN_LEFT, "A : %.1f", player_input->a.value);
-	al_draw_textf(font, color_b, params_and_text_functions_x, panel_y + (SCREEN_HEIGHT * 0.12), ALLEGRO_ALIGN_LEFT, "B : %.1f", player_input->b.value);
-	al_draw_textf(font, color_c, params_and_text_functions_x, panel_y + (SCREEN_HEIGHT * 0.16), ALLEGRO_ALIGN_LEFT, "C : %.1f", player_input->c.value);
+	// PARAMETROS DA FUNCAO
 
-	float rect_btn_min_x = SCREEN_WIDTH * 0.85;
-	float rect_btn_max_x = SCREEN_WIDTH * 0.95;
+	float param_height = SCREEN_HEIGHT * 0.035f;
+	float param_letter_width = SCREEN_WIDTH * 0.02f;
 
-	float btn_center_x = (rect_btn_min_x + rect_btn_max_x) / 2.0;
-	float font_h = al_get_font_line_height(font) / 2.0;
+	float param_y_a = panel_y + SCREEN_HEIGHT * 0.06f;
+	float param_y_b = panel_y + SCREEN_HEIGHT * 0.11f;
+	float param_y_c = panel_y + SCREEN_HEIGHT * 0.16f;
 
-	float btn_sum_y1 = panel_y + (SCREEN_HEIGHT * 0.03);
-	float btn_sum_y2 = panel_y + (SCREEN_HEIGHT * 0.06);
-	al_draw_filled_rectangle(rect_btn_min_x, btn_sum_y1, rect_btn_max_x, btn_sum_y2, c_green);
-	al_draw_rectangle(rect_btn_min_x, btn_sum_y1, rect_btn_max_x, btn_sum_y2, c_yellow, 2.0f);
-	al_draw_text(font, c_yellow, btn_center_x, ((btn_sum_y1 + btn_sum_y2) / 2.0f) - font_h, ALLEGRO_ALIGN_CENTER, "+");
+	float font_center_y;
 
-	float btn_sub_y1 = panel_y + (SCREEN_HEIGHT * 0.08);
-	float btn_sub_y2 = panel_y + (SCREEN_HEIGHT * 0.11);
-	al_draw_filled_rectangle(rect_btn_min_x, btn_sub_y1, rect_btn_max_x, btn_sub_y2, c_green);
-	al_draw_rectangle(rect_btn_min_x, btn_sub_y1, rect_btn_max_x, btn_sub_y2, c_yellow, 2.0f);
-	al_draw_text(font, c_yellow, btn_center_x, ((btn_sub_y1 + btn_sub_y2) / 2.0f) - font_h, ALLEGRO_ALIGN_CENTER, "-");
+	float letter_x2 = param_min_x + param_letter_width;
 
-	float btn_fire_y1 = panel_y + (SCREEN_HEIGHT * 0.13);
-	float btn_fire_y2 = panel_y + (SCREEN_HEIGHT * 0.16);
-	al_draw_filled_rectangle(rect_btn_min_x, btn_fire_y1, rect_btn_max_x, btn_fire_y2, c_green);
-	al_draw_rectangle(rect_btn_min_x, btn_fire_y1, rect_btn_max_x, btn_fire_y2, c_yellow, 2.0f);
-	al_draw_text(font, c_yellow, btn_center_x, ((btn_fire_y1 + btn_fire_y2) / 2.0f) - font_h, ALLEGRO_ALIGN_CENTER, "DISPARAR");
+	// PARAMETRO A
+	bool selected_a = (player_input->select_param == 1);
+
+	float a_y = param_y_a + param_height;
+	font_center_y = ((param_y_a + a_y) / 2.0f) - al_get_font_line_height(font) / 2.0f;
+
+	al_draw_filled_rectangle(param_min_x, param_y_a, param_max_x, a_y, c_green);
+	al_draw_rectangle(param_min_x, param_y_a, param_max_x, a_y, c_yellow, selected_a ? 3.0f : 2.0f);
+	al_draw_filled_rectangle(param_min_x, param_y_a, letter_x2, a_y, c_selected);
+
+	al_draw_text(font, c_black_green, (param_min_x + letter_x2) / 2.0f, font_center_y, ALLEGRO_ALIGN_CENTER, "A");
+	al_draw_textf(font, selected_a ? c_selected : c_white, param_between, font_center_y, ALLEGRO_ALIGN_CENTER, "%.1f", player_input->a.value);
+
+	// PARAMETRO B
+	bool selected_b = (player_input->select_param == 2);
+
+	float b_y = param_y_b + param_height;
+	font_center_y = ((param_y_b + b_y) / 2.0f) - al_get_font_line_height(font) / 2.0f;
+
+	al_draw_filled_rectangle(param_min_x, param_y_b, param_max_x, b_y, c_green);
+	al_draw_rectangle(param_min_x, param_y_b, param_max_x, b_y, c_yellow, selected_b ? 3.0f : 2.0f);
+	al_draw_filled_rectangle(param_min_x, param_y_b, letter_x2, b_y, c_selected);
+
+	al_draw_text(font, c_black_green, (param_min_x + letter_x2) / 2.0f, font_center_y, ALLEGRO_ALIGN_CENTER, "B");
+	al_draw_textf(font, selected_b ? c_selected : c_white, param_between, font_center_y, ALLEGRO_ALIGN_CENTER, "%.1f", player_input->b.value);
+
+	// PARAMETRO C
+
+	bool selected_c = (player_input->select_param == 3);
+
+	float c_y = param_y_c + param_height;
+	font_center_y = ((param_y_c + c_y) / 2.0f) - al_get_font_line_height(font) / 2.0f;
+
+	al_draw_filled_rectangle(param_min_x, param_y_c, param_max_x, c_y, c_green);
+	al_draw_rectangle(param_min_x, param_y_c, param_max_x, c_y, c_yellow, selected_c ? 3.0f : 2.0f);
+	al_draw_filled_rectangle(param_min_x, param_y_c, letter_x2, c_y, c_selected);
+
+	al_draw_text(font, c_black_green , (param_min_x + letter_x2) / 2.0f, font_center_y, ALLEGRO_ALIGN_CENTER, "C");
+	al_draw_textf(font, selected_c ? c_selected : c_white, param_between, font_center_y, ALLEGRO_ALIGN_CENTER, "%.1f", player_input->c.value);
+
+
+	float rect_btn_min_x = SCREEN_WIDTH * 0.85f;
+	float rect_btn_max_x = SCREEN_WIDTH * 0.95f;
+
+	float btn_center_x = (rect_btn_min_x + rect_btn_max_x) / 2.0f;
+	float font_h = al_get_font_line_height(font) / 2.0f;
+
+	al_draw_filled_rectangle(rect_btn_min_x, param_y_a, rect_btn_max_x, param_y_a + param_height, c_green);
+	al_draw_rectangle(rect_btn_min_x, param_y_a, rect_btn_max_x, param_y_a + param_height, c_yellow, 2.0f);
+	al_draw_text(font, c_yellow, btn_center_x, ((param_y_a + param_y_a + param_height) / 2.0f) - font_h, ALLEGRO_ALIGN_CENTER, "+");
+
+	al_draw_filled_rectangle(rect_btn_min_x, param_y_b, rect_btn_max_x, param_y_b + param_height, c_green);
+	al_draw_rectangle(rect_btn_min_x, param_y_b, rect_btn_max_x, param_y_b + param_height, c_yellow, 2.0f);
+	al_draw_text(font, c_yellow, btn_center_x, ((param_y_b + param_y_b + param_height) / 2.0f) - font_h, ALLEGRO_ALIGN_CENTER, "-");
+
+	al_draw_filled_rectangle(rect_btn_min_x, param_y_c, rect_btn_max_x, param_y_c + param_height, c_green);
+	al_draw_rectangle(rect_btn_min_x, param_y_c, rect_btn_max_x, param_y_c + param_height, c_yellow, 2.0f);
+	al_draw_text(font, c_yellow, btn_center_x, ((param_y_c + param_y_c + param_height) / 2.0f) - font_h, ALLEGRO_ALIGN_CENTER, "DISPARAR");
 
 	float rect_functions_min_y = panel_y + (SCREEN_HEIGHT * 0.05);
 	float rect_functions_max_y = panel_y + (SCREEN_HEIGHT * 0.16);
@@ -171,45 +239,60 @@ int verification_mouse_click_buttons(float mouse_x, float mouse_y) {
 
 	/*
 	0 = Nothing happen
-	1 = Sum 
+	1 = Sum
 	2 = Sub
 	3 = Fire
 	*/
 
 	int panel_y = SCREEN_HEIGHT - BOTTOM_PANEL_HEIGHT;
-	float rect_btn_min_x = SCREEN_WIDTH * 0.85;
-	float rect_btn_max_x = SCREEN_WIDTH * 0.95;
 
-	if ((mouse_x > rect_btn_min_x && mouse_x < rect_btn_max_x) && (mouse_y > panel_y + (SCREEN_HEIGHT * 0.03) && mouse_y < panel_y + (SCREEN_HEIGHT * 0.06)))
+	float rect_btn_min_x = SCREEN_WIDTH * 0.85f;
+	float rect_btn_max_x = SCREEN_WIDTH * 0.95f;
+
+	float param_height = SCREEN_HEIGHT * 0.035f;
+
+	float param_y_a = panel_y + SCREEN_HEIGHT * 0.06f;
+	float param_y_b = panel_y + SCREEN_HEIGHT * 0.11f;
+	float param_y_c = panel_y + SCREEN_HEIGHT * 0.16f;
+
+	if ((mouse_x > rect_btn_min_x && mouse_x < rect_btn_max_x) && (mouse_y > param_y_a && mouse_y < param_y_a + param_height))
 		return 1;
-	if ((mouse_x > rect_btn_min_x && mouse_x < rect_btn_max_x) && (mouse_y > panel_y + (SCREEN_HEIGHT * 0.08) && mouse_y < panel_y + (SCREEN_HEIGHT * 0.11)))
+	if ((mouse_x > rect_btn_min_x && mouse_x < rect_btn_max_x) && (mouse_y > param_y_b && mouse_y < param_y_b + param_height))
 		return 2;
-	if ((mouse_x > rect_btn_min_x && mouse_x < rect_btn_max_x) && (mouse_y > panel_y + (SCREEN_HEIGHT * 0.13) && mouse_y < panel_y + (SCREEN_HEIGHT * 0.16)))
+	if ((mouse_x > rect_btn_min_x && mouse_x < rect_btn_max_x) & (mouse_y > param_y_c && mouse_y < param_y_c + param_height))
 		return 3;
 
 	return 0;
 }
 
 void verification_mouse_click_params(ALLEGRO_FONT* font, PlayerInput* player_input, float mouse_x, float mouse_y) {
-	float params_and_text_functions_x = SCREEN_WIDTH / 1.6;
 	int panel_y = SCREEN_HEIGHT - BOTTOM_PANEL_HEIGHT;
 
-	///considerando numeros até -9.9
-	const char* text_exemple = "A : -0.0";
-	float padding_y = 5.0f;
-	float text_width = al_get_text_width(font, text_exemple);
-	float text_height = al_get_font_line_height(font);
+	//coordenadas do render hub
+	float param_min_x = SCREEN_WIDTH * 0.62f;
+	float param_max_x = SCREEN_WIDTH * 0.82f;
+	float param_height = SCREEN_HEIGHT * 0.035f;
 
-	if ((mouse_x >= params_and_text_functions_x - padding_y && mouse_x <= params_and_text_functions_x + text_width) &&
-		(mouse_y >= ((panel_y + (SCREEN_HEIGHT * 0.08)) - padding_y) && mouse_y <= ((panel_y + (SCREEN_HEIGHT * 0.08)) + text_height))) {
+	float param_y_a = panel_y + SCREEN_HEIGHT * 0.06f;
+	float param_y_b = panel_y + SCREEN_HEIGHT * 0.11f;
+	float param_y_c = panel_y + SCREEN_HEIGHT * 0.16f;
+
+
+	float a_y2 = param_y_a + param_height;
+	if (mouse_x >= param_min_x && mouse_x <= param_max_x &&
+		mouse_y >= param_y_a && mouse_y <= a_y2) {
 		player_input->select_param = (player_input->select_param == 1) ? 0 : 1;
 	}
-	if ((mouse_x >= params_and_text_functions_x - padding_y && mouse_x <= params_and_text_functions_x + text_width) &&
-		(mouse_y >= ((panel_y + (SCREEN_HEIGHT * 0.12)) - padding_y) && mouse_y <= ((panel_y + (SCREEN_HEIGHT * 0.12)) + text_height))) {
+
+	float b_y2 = param_y_b + param_height;
+	if (mouse_x >= param_min_x && mouse_x <= param_max_x &&
+		mouse_y >= param_y_b && mouse_y <= b_y2) {
 		player_input->select_param = (player_input->select_param == 2) ? 0 : 2;
 	}
-	if ((mouse_x >= params_and_text_functions_x - padding_y && mouse_x <= params_and_text_functions_x + text_width) &&
-		(mouse_y >= ((panel_y + (SCREEN_HEIGHT * 0.16)) - padding_y) && mouse_y <= ((panel_y + (SCREEN_HEIGHT * 0.16)) + text_height))) {
+
+	float c_y2 = param_y_c + param_height;
+	if (mouse_x >= param_min_x && mouse_x <= param_max_x &&
+		mouse_y >= param_y_c && mouse_y <= c_y2) {
 		player_input->select_param = (player_input->select_param == 3) ? 0 : 3;
 	}
 }

@@ -17,7 +17,7 @@ typedef struct {
 	int select_param; // 1 = a, 2 = b, 3 = c
 } PlayerInput;
 
-void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT* font, LevelState state, FunctionType function_type, FunctionType required_function, ALLEGRO_BITMAP* arrow_sprites);
+void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT* font, ALLEGRO_FONT* tittle, LevelState state, FunctionType function_type, FunctionType required_function, ALLEGRO_BITMAP* arrow_sprites);
 void render_axes(ALLEGRO_FONT* font);
 FunctionType verification_mouse_click_function_type(float mouse_x, float mouse_y);
 int verification_mouse_click_buttons(float mouse_x, float mouse_y);
