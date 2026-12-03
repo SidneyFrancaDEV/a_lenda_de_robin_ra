@@ -31,10 +31,10 @@ static const CollisionArea level_4_obstacles[] = {
 };
 
 static const CollisionArea level_5_obstacles[] = {
-	{ .x_min = 4.1f, .y_min = 0.0f, .x_max = 5.0f, .y_max = 6.9f },
+	{ .x_min = 4.1f, .y_min = 0.0f, .x_max = 5.0f, .y_max = 4.0f },
 	{ .x_min = 7.5f, .y_min = 4.8f, .x_max = 9.2f, .y_max = 9.0f },
 	{ .x_min = 7.8f, .y_min = 3.6f, .x_max = 8.7f, .y_max = 4.8f },
-	{ .x_min = 11.3f, .y_min = 0.0f, .x_max = 12.2f, .y_max = 6.8f },
+	{ .x_min = 11.3f, .y_min = 0.0f, .x_max = 12.2f, .y_max = 4.0f },
 	{ .x_min = 13.8f, .y_min = 3.5f, .x_max = 16.0f, .y_max = 4.5f }
 };
 
@@ -54,8 +54,8 @@ static const CollisionArea level_7_obstacles[] = {
 };
 
 static const CollisionArea level_8_obstacles[] = {
-	{ .x_min = 3.2f, .y_min = 0.0f, .x_max = 5.0f, .y_max = 5.2f },
-	{ .x_min = 6.2f, .y_min = 7.4f, .x_max = 9.7f, .y_max = 9.0f },
+	{ .x_min = 3.2f, .y_min = 0.0f, .x_max = 5.0f, .y_max = 4.35f },
+	{ .x_min = 6.2f, .y_min = 7.6f, .x_max = 9.7f, .y_max = 9.0f },
 	{ .x_min = 9.2f, .y_min = 0.0f, .x_max = 11.9f, .y_max = 3.4f },
 	{ .x_min = 12.7f, .y_min = 0.0f, .x_max = 16.0f, .y_max = 4.2f }
 };
