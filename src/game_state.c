@@ -21,7 +21,7 @@ void level_complete_process_events(ALLEGRO_EVENT* event, GameContext* ctx, ALLEG
                 (*current_level)++;
                 ctx->score++;
 
-                if (*current_level < level_count)
+                if (*current_level < levels_count)
                     ctx->current_state = STATE_PLAYING;
                 else
                     ctx->current_state = STATE_GAME_WIN;
@@ -72,7 +72,7 @@ void level_complete_process_events(ALLEGRO_EVENT* event, GameContext* ctx, ALLEG
                (*current_level)++;
                 ctx->score++;
 
-                if (*current_level < level_count)
+                if (*current_level < levels_count)
                     ctx->current_state = STATE_PLAYING;
                 else
                     ctx->current_state = STATE_GAME_WIN;
@@ -322,20 +322,31 @@ void tutorial_render(ALLEGRO_BITMAP* background) {
     al_draw_scaled_bitmap(background,0.0f, 0.0f, al_get_bitmap_width(background), al_get_bitmap_height(background), 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
 }
 
+static void get_level_box_rect(int index, int* out_x, int* out_y, int* out_w, int* out_h) {
+    int rect_width = 240;
+    int rect_height = 170;
+    int gap_x = 48;
+    int start_x = (SCREEN_WIDTH - (4 * rect_width + 3 * gap_x)) / 2;
+    int y_rows[2] = { 150, 410 };
+
+    int col = index % 4;
+    int row = index / 4;
+
+    *out_x = start_x + col * (rect_width + gap_x);
+    *out_y = y_rows[row];
+    *out_w = rect_width;
+    *out_h = rect_height;
+}
+
 void select_level_render(ALLEGRO_FONT* font, GameContext game_context, float mouse_x, float mouse_y) {
     ALLEGRO_COLOR color_free = al_map_rgb(255, 255, 255);
     ALLEGRO_COLOR color_blocked = al_map_rgb(90, 90, 100);
     ALLEGRO_COLOR color_selected = al_map_rgb(235, 195, 55);
-    ALLEGRO_COLOR color = color_free;
 
-    int rect_width = SCREEN_WIDTH / 4;   
-    int rect_height = SCREEN_HEIGHT / 4;  
-
-    int y_high = 150;
-
-    int x1 = 50;
-    int x2 = (SCREEN_WIDTH / 2) - (rect_width / 2);
-    int x3 = SCREEN_WIDTH - rect_width - 50;
+    const char* labels[8] = {
+        "LINEAR", "QUADRATICA", "EXPONENCIAL", "LOGARITMICA",
+        "SENOIDAL", "BOSS ATO I", "BOSS ATO II", "BOSS FINAL"
+    };
 
     const char* label = "PONTUAÇÃO : ";
     int text_x = 20;
@@ -346,38 +357,19 @@ void select_level_render(ALLEGRO_FONT* font, GameContext game_context, float mou
 
     al_draw_text(font, color_selected, SCREEN_WIDTH / 2, 20, ALLEGRO_ALIGN_CENTER, "TELA DE SELEÇÃO");
     al_draw_text(font, color_selected, 20, 20, ALLEGRO_ALIGN_LEFT, label);
-    al_draw_textf(font, al_map_rgb(255,255,255), text_x + label_width, text_y, ALLEGRO_ALIGN_LEFT, "%d", game_context.score);
+    al_draw_textf(font, color_free, text_x + label_width, text_y, ALLEGRO_ALIGN_LEFT, "%d", game_context.score);
 
-    color = (mouse_x > x1 && mouse_x < x1 + rect_width && mouse_y > y_high && mouse_y < y_high + rect_height) ? color_selected : color;
-    al_draw_text(font, color, x1 + rect_width / 2, y_high - 30, ALLEGRO_ALIGN_CENTER, "LINEAR");
-    al_draw_rectangle(x1, y_high, x1 + rect_width, y_high + rect_height, color, 2);
+    for (int i = 0; i < 8; i++) {
+        int x, y, w, h;
+        get_level_box_rect(i, &x, &y, &w, &h);
 
-    color = (game_context.score >= 1) ? color_free : color_blocked;
-    color = (mouse_x > x2 && mouse_x < x2 + rect_width && mouse_y > y_high && mouse_y < y_high + rect_height && game_context.score >= 1) ? color_selected : color;
-    al_draw_text(font, color, x2 + rect_width / 2, y_high - 30, ALLEGRO_ALIGN_CENTER, "QUADRATICA");
-    al_draw_rectangle(x2, y_high, x2 + rect_width, y_high + rect_height, color, 2);
+        bool unlocked = (game_context.score >= i);
+        bool hovered = (mouse_x > x && mouse_x < x + w && mouse_y > y && mouse_y < y + h);
+        ALLEGRO_COLOR color = unlocked ? (hovered ? color_selected : color_free) : color_blocked;
 
-    color = (game_context.score >= 2) ? color_free : color_blocked;
-    color = (mouse_x > x3 && mouse_x < x3 + rect_width && mouse_y > y_high && mouse_y < y_high + rect_height && game_context.score >= 2) ? color_selected : color;
-    al_draw_text(font, color, x3 + rect_width / 2, y_high - 30, ALLEGRO_ALIGN_CENTER, "EXPONENCIAL");
-    al_draw_rectangle(x3, y_high, x3 + rect_width, y_high + rect_height, color, 2);
-
-    int y_down = (SCREEN_HEIGHT / 2) + 100;
-
-    color = (game_context.score >= 3) ? color_free : color_blocked;
-    color = (mouse_x > x1 && mouse_x < x1 + rect_width && mouse_y > y_down && mouse_y < y_down + rect_height && game_context.score >= 3) ? color_selected : color;
-    al_draw_text(font, color, x1 + rect_width / 2, y_down - 30, ALLEGRO_ALIGN_CENTER, "LOGARITMICA");
-    al_draw_rectangle(x1, y_down, x1 + rect_width, y_down + rect_height, color, 2);
-
-    color = (game_context.score >= 4) ? color_free : color_blocked;
-    color = (mouse_x > x2 && mouse_x < x2 + rect_width && mouse_y > y_down && mouse_y < y_down + rect_height && game_context.score >= 4) ? color_selected : color;
-    al_draw_text(font, color, x2 + rect_width / 2, y_down - 30, ALLEGRO_ALIGN_CENTER, "SENOIDAL");
-    al_draw_rectangle(x2, y_down, x2 + rect_width, y_down + rect_height, color, 2);
-
-    color = (game_context.score >= 5) ? color_free : color_blocked;
-    color = (mouse_x > x3 && mouse_x < x3 + rect_width && mouse_y > y_down && mouse_y < y_down + rect_height && game_context.score >= 5) ? color_selected : color;
-    al_draw_text(font, color, x3 + rect_width / 2, y_down - 30, ALLEGRO_ALIGN_CENTER, "BOSS");
-    al_draw_rectangle(x3, y_down, x3 + rect_width, y_down + rect_height, color, 2);
+        al_draw_text(font, color, x + w / 2, y - 30, ALLEGRO_ALIGN_CENTER, labels[i]);
+        al_draw_rectangle(x, y, x + w, y + h, color, 2);
+    }
 }
 
 void game_over_render(ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int select_option) {
@@ -399,7 +391,7 @@ void game_over_render(ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int s
     const char* label_menu = (select_option == 3) ? "> Menu <" : "Menu";
 
     float position_x = SCREEN_WIDTH / 2.0f;
-    float line_height = SCREEN_HEIGHT * 0.20f; + al_get_font_line_height(font_bold) + 10.0f;
+    float line_height = SCREEN_HEIGHT * 0.20f + al_get_font_line_height(font_bold) + 10.0f;
 
     al_clear_to_color(al_map_rgb(18, 24, 21));
 
@@ -456,35 +448,14 @@ void game_win_render(ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int se
     al_draw_text(font_menu, color_menu, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 40, ALLEGRO_ALIGN_CENTER, "Menu");
 }
 
-//estou supondo que cada fase dará 3 de score para o player
 LevelContext verificate_click(float mouse_x, float mouse_y, int player_score) {
-    int rect_width = SCREEN_WIDTH / 4;
-    int rect_height = SCREEN_HEIGHT / 4;
-    int x1 = 50;
-    int x2 = (SCREEN_WIDTH / 2) - (rect_width / 2);
-    int x3 = SCREEN_WIDTH - rect_width - 50;
-    int y_high = 150;
-    int y_down = (SCREEN_HEIGHT / 2) + 100;
-    LevelContext function_type;
+    for (int i = 0; i < 8; i++) {
+        int x, y, w, h;
+        get_level_box_rect(i, &x, &y, &w, &h);
 
-    //retorna sem verificar pq é a primeira fase
-    if ((mouse_x > x1 && mouse_x < (x1 + rect_width)) && (mouse_y > y_high && mouse_y < (y_high + rect_height)))
-        return LINEAR;
-    if ((mouse_x > x2 && mouse_x < (x2 + rect_width)) && (mouse_y > y_high && mouse_y < (y_high + rect_height))) {
-        function_type = (player_score >= 1) ? QUADRATIC : NONE; return function_type;
-    }
-    if ((mouse_x > x3 && mouse_x < (x3 + rect_width)) && (mouse_y > y_high && mouse_y < (y_high + rect_height))) {
-        function_type = (player_score >= 2) ? EXPONENTIAL : NONE; return function_type;
-    }
-    if ((mouse_x > x1 && mouse_x < (x1 + rect_width)) && (mouse_y > y_down && mouse_y < (y_down + rect_height))) {
-        function_type = (player_score >= 3) ? LOGARITHMIC : NONE; return function_type;
-    }
-    if ((mouse_x > x2 && mouse_x < (x2 + rect_width)) && (mouse_y > y_down && mouse_y < (y_down + rect_height))) {
-
-        function_type = (player_score >= 4) ? SINUSOIDAL : NONE; return function_type;
-    }
-    if ((mouse_x > x3 && mouse_x < (x3 + rect_width)) && (mouse_y > y_down && mouse_y < (y_down + rect_height))) {
-        function_type = (player_score >= 5) ? BOSS : NONE; return function_type;
+        if (mouse_x > x && mouse_x < (x + w) && mouse_y > y && mouse_y < (y + h)) {
+            return (player_score >= i) ? (LevelContext)i : NONE;
+        }
     }
     return NONE;
 }

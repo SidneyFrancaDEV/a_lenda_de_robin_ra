@@ -125,25 +125,27 @@ static void playing_update(GameContext* ctx, LevelState* state,LevelDefinition* 
 
     if (advance_frame) {
         *sprite_timer = 0;
-        level->target.current_sprite = (level->target.current_sprite + 1) % 8;
+        if (level->target.total_sprites > 0) {
+            level->target.current_sprite = (level->target.current_sprite + 1) % level->target.total_sprites;
+        }
 
         if (player->state == DEFAULT) {
-            player->current_sprite = (player->current_sprite + 1) % 8;
+            player->current_sprite = (player->current_sprite + 1) % COLUMNS_ROBIN_RA_SPRITE;
         }
         else if (player->state == ATTACK) {
-            if ((player->current_sprite + 1) % 8 == 1) {
+            if ((player->current_sprite + 1) % COLUMNS_ROBIN_RA_SPRITE == 1) {
                 player->already_attack = true;
                 player->state = DEFAULT;
             }
             else {
-                player->current_sprite = (player->current_sprite + 1) % 8;
+                player->current_sprite = (player->current_sprite + 1) % COLUMNS_ROBIN_RA_SPRITE;
             }
         }
     }
     (*sprite_timer)++;
     
     if (arrow->is_flying && player->already_attack) {
-        *shot_result = level_check_shot(level, arrow->pos_x, arrow->pos_y);
+        *shot_result = check_shot_result(level, arrow->pos_x, arrow->pos_y);
         if (*shot_result == SHOT_IN_FLIGHT) {
             if (trail_counter < 400) {
                 trail_count_x[trail_counter] = arrow->pos_x;
@@ -171,12 +173,12 @@ static void playing_update(GameContext* ctx, LevelState* state,LevelDefinition* 
     }
 }
 
-static void draw_box(CollisionArea area, ALLEGRO_COLOR color) {
-    al_draw_filled_rectangle(scale_to_screen_x(area.x_min), scale_to_screen_y(area.y_max),
-        scale_to_screen_x(area.x_max), scale_to_screen_y(area.y_min), color);
-}
+//static void draw_box(CollisionArea area, ALLEGRO_COLOR color) {
+//    al_draw_filled_rectangle(scale_to_screen_x(area.x_min), scale_to_screen_y(area.y_max),
+//        scale_to_screen_x(area.x_max), scale_to_screen_y(area.y_min), color);
+//}
 
-static void playing_render(ALLEGRO_FONT* font, const LevelDefinition* level, PlayerSprite player, Arrow arrow, ShotResult shot_result, PlayerInput* input, LevelState state, bool already_level, ALLEGRO_BITMAP* arrow_sprites) {
+static void playing_render(ALLEGRO_FONT* font, const LevelDefinition* level, PlayerSprite player, Arrow arrow, ShotResult shot_result, PlayerInput* input, LevelState state, bool already_level, ALLEGRO_BITMAP* arrow_sprites, ALLEGRO_BITMAP* princesa_sprite) {
     if (!already_level) {
         draw_explanation(font, &levels_context[level->function_type]);
         return;
@@ -187,14 +189,30 @@ static void playing_render(ALLEGRO_FONT* font, const LevelDefinition* level, Pla
     ALLEGRO_COLOR c_green = al_map_rgb(50, 220, 50);
 
     al_clear_to_color(al_map_rgb(0, 0, 0));
+    if (level->backgroud != NULL) {
+        al_draw_scaled_bitmap(
+            level->backgroud,
+            0.0f, 0.0f,
+            (float)al_get_bitmap_width(level->backgroud),
+            (float)al_get_bitmap_height(level->backgroud),
+            0.0f, 0.0f,
+            (float)SCREEN_WIDTH, (float)SCREEN_HEIGHT,
+            0
+        );
+    }
     render_axes(font);
 
-    for (int i = 0; i < level->obstacle_count; i++)
-        draw_box(level->obstacles[i], al_map_rgb(105, 105, 105));
+    //if (level->backgroud == NULL) {
+    //    for (int i = 0; i < level->obstacle_count; i++)
+    //        draw_box(level->obstacles[i], al_map_rgb(105, 105, 105));
+    //}
 
     //draw_box(level->target, al_map_rgb(240, 200, 20));
     draw_player(player);
     draw_target(level->target);
+    if (level->score_necessary == 7) {
+        draw_princess(princesa_sprite, 1135.0f, 320.0f, 80.0f, 80.0f, level->target.current_sprite, 6);
+    }
 
     // DESENHA A TRILHA DE TRAJETORIA DA FLECHA
     ALLEGRO_COLOR c_trail = al_map_rgb(165, 195, 170);
@@ -258,6 +276,7 @@ static void start_level(const LevelDefinition* level, LevelState* state, PlayerI
     arrow->pos_x = 0.0f;
     arrow->pos_y = 0.0f;
     arrow->is_flying = false;
+    player->position_Y = scale_to_screen_y(level->start_y) - player->height;
     player->already_attack = false;
     player->current_sprite = 0;
     player->state = DEFAULT;
@@ -290,22 +309,44 @@ int main(void) {
     ALLEGRO_FONT* font_regular = al_load_ttf_font("assets/fonts/Silkscreen-Regular.ttf", 12, 0);
     ALLEGRO_FONT* font_bold = al_load_ttf_font("assets/fonts/Silkscreen-Bold.ttf", 12, 0);
 
-    ALLEGRO_BITMAP* background_tutorial = al_load_bitmap("assets/backgrounds/tutorial.png");
-    ALLEGRO_BITMAP* arrow_sprites = al_load_bitmap("assets/sprites/flechas.png");
 
+    //LOAD DOS BACKGROUNDS DOS LEVELS
+    ALLEGRO_BITMAP* background_tutorial = al_load_bitmap("assets/backgrounds/tutorial.png");
+    levels[0].backgroud = al_load_bitmap("assets/backgrounds/level_1.png");
+    levels[1].backgroud = al_load_bitmap("assets/backgrounds/level_2.png");
+    levels[2].backgroud = al_load_bitmap("assets/backgrounds/level_3.png");
+    levels[3].backgroud = al_load_bitmap("assets/backgrounds/level_4.png");
+    levels[4].backgroud = al_load_bitmap("assets/backgrounds/level_5.png");
+    levels[5].backgroud = al_load_bitmap("assets/backgrounds/level_6.png");
+    levels[6].backgroud = al_load_bitmap("assets/backgrounds/level_7.png");
+    levels[7].backgroud = al_load_bitmap("assets/backgrounds/level_8.png");
+
+
+
+    //LOAD DOS SPRITES
+    ALLEGRO_BITMAP* arrow_sprites = al_load_bitmap("assets/sprites/flechas.png");
     ALLEGRO_BITMAP* robin_sprite = al_load_bitmap("assets/sprites/robin_ra.png");
     ALLEGRO_BITMAP* mosca_sprite = al_load_bitmap("assets/sprites/mosca.png");
-    ALLEGRO_BITMAP* rola_bosta_sprite = al_load_bitmap("assets/sprites/rola_bosta.png");
+    ALLEGRO_BITMAP* caracol_sprite = al_load_bitmap("assets/sprites/caracol.png");
+    ALLEGRO_BITMAP* vagalume_sprite = al_load_bitmap("assets/sprites/vagalume.png");
+    ALLEGRO_BITMAP* cogumelo_sprite = al_load_bitmap("assets/sprites/cogumelo.png");
+    ALLEGRO_BITMAP* planta_sprite = al_load_bitmap("assets/sprites/planta_carnivora.png");
+    ALLEGRO_BITMAP* guard_sprite = al_load_bitmap("assets/sprites/sapo_guarda.png");
+    ALLEGRO_BITMAP* boss_sprite = al_load_bitmap("assets/sprites/boss.png");
+    ALLEGRO_BITMAP* princesa_sprite = al_load_bitmap("assets/sprites/princesa.png");
 
-    CollisionTargetArea level_one = {5.55f, 2.08f, 63, 66, 0, mosca_sprite };
-    levels[0].target = level_one;
+    levels[0].target.collision_sprite = mosca_sprite;
+    levels[1].target.collision_sprite = caracol_sprite;
+    levels[2].target.collision_sprite = vagalume_sprite;
+    levels[3].target.collision_sprite = cogumelo_sprite;
+    levels[4].target.collision_sprite = planta_sprite;
+    levels[5].target.collision_sprite = guard_sprite;
+    levels[6].target.collision_sprite = boss_sprite;
+    levels[7].target.collision_sprite = boss_sprite;
 
-    CollisionTargetArea level_two = { 1.9f, 7.6f, 86, 100, 0, rola_bosta_sprite };
-    levels[1].target = level_two;
+    PlayerSprite robin_ra = { robin_sprite, WORLD_BASE_X - 72.0f, WORLD_BASE_Y - 64.0f, 64.0f, 64.0f, false, 0, DEFAULT };
 
-    PlayerSprite robin_ra = { robin_sprite, WORLD_BASE_X - 92.0f, WORLD_BASE_Y - 86.0f, 86, 100, false, 0, DEFAULT };
-
-    GameContext game_context = { STATE_MENU, 5, true };
+    GameContext game_context = { STATE_MENU, 7, true };
     int current_level = 0;
     LevelState level_state = { LIVES, 0 };
     PlayerInput player_input = { 0 };
@@ -415,7 +456,7 @@ int main(void) {
                 select_level_render(font_menu, game_context, mouse_position_x, mouse_position_y);
                 break;
             case STATE_PLAYING:
-                playing_render(font_regular, &levels[current_level], robin_ra, arrow, shot_result, &player_input, level_state, already_state_levels, arrow_sprites);
+                playing_render(font_regular, &levels[current_level], robin_ra, arrow, shot_result, &player_input, level_state, already_state_levels, arrow_sprites, princesa_sprite);
                 break;
             case STATE_LEVEL_COMPLETE:
                 //ajustar aqui
@@ -434,10 +475,21 @@ int main(void) {
         }
     }
 
+
+    for (int i = 0; i < levels_count; i++) {
+        al_destroy_bitmap(levels[i].backgroud);
+    }
     al_destroy_bitmap(background_tutorial);
+    al_destroy_bitmap(arrow_sprites);
     al_destroy_bitmap(robin_sprite);
     al_destroy_bitmap(mosca_sprite);
-    al_destroy_bitmap(rola_bosta_sprite);
+    al_destroy_bitmap(caracol_sprite);
+    al_destroy_bitmap(vagalume_sprite);
+    al_destroy_bitmap(cogumelo_sprite);
+    al_destroy_bitmap(planta_sprite);
+    al_destroy_bitmap(guard_sprite);
+    al_destroy_bitmap(boss_sprite);
+    al_destroy_bitmap(princesa_sprite);
     al_destroy_font(font);
     al_destroy_font(font_regular);
     al_destroy_font(font_bold);

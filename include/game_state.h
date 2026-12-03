@@ -26,7 +26,9 @@ typedef enum {
     EXPONENTIAL = 2,
     LOGARITHMIC = 3,
     SINUSOIDAL = 4,
-    BOSS = 5
+    BOSS_1 = 5,
+    BOSS_2 = 6,
+    BOSS_3 = 7
 }LevelContext;
 
 typedef struct {

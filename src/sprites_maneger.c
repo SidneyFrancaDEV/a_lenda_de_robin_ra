@@ -20,21 +20,35 @@ void draw_player(PlayerSprite player){
 	);
 }
 
-void draw_target(CollisionTargetArea target) {
-	if (target.collision_sprite == NULL)
+static void draw_flipped_strip_frame(ALLEGRO_BITMAP* sprite, float x, float y, float w, float h, int current_frame, int total_frames) {
+	if (sprite == NULL || total_frames <= 0)
 		return;
 
-	int width_sprite = al_get_bitmap_width(target.collision_sprite) / COLUMNS_ROBIN_RA_SPRITE;
-	int height_sprite = al_get_bitmap_height(target.collision_sprite);
+	int frame = current_frame % total_frames;
+	int width_sprite = al_get_bitmap_width(sprite) / total_frames;
+	int height_sprite = al_get_bitmap_height(sprite);
 
 	al_draw_scaled_bitmap(
-		target.collision_sprite,
-		target.current_sprite *(width_sprite), 0,
+		sprite,
+		frame * width_sprite, 0,
 		width_sprite, height_sprite,
+		x, y,
+		w, h,
+		ALLEGRO_FLIP_HORIZONTAL
+	);
+}
+
+void draw_target(CollisionTargetArea target) {
+	draw_flipped_strip_frame(
+		target.collision_sprite,
 		scale_to_screen_x(target.x), scale_to_screen_y(target.y),
 		target.width, target.height,
-		0
+		target.current_sprite, target.total_sprites
 	);
+}
+
+void draw_princess(ALLEGRO_BITMAP* sprite, float x, float y, float w, float h, int current_frame, int total_frames) {
+	draw_flipped_strip_frame(sprite, x, y, w, h, current_frame, total_frames);
 }
 
 void destroy_player(PlayerSprite* player) {

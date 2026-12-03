@@ -2,7 +2,7 @@
 #define SPRITES_MANEGER_H
 
 #define COLUMNS_ROBIN_RA_SPRITE 8
-#define LINES_ROBIN_RA_SPRITE 4
+#define LINES_ROBIN_RA_SPRITE 2
 
 #include <allegro5/allegro5.h>
 #include "level_manager.h"
@@ -38,6 +38,7 @@ typedef struct Arrow {
 
 void draw_player(PlayerSprite player);
 void draw_target(CollisionTargetArea target);
+void draw_princess(ALLEGRO_BITMAP* sprite, float x, float y, float w, float h, int current_frame, int total_frames);
 void destroy_player(PlayerSprite* player);
 void destroy_target(CollisionTargetArea* target);
 

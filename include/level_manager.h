@@ -21,6 +21,7 @@ typedef struct {
     float width;
     float height;
     int current_sprite;
+    int total_sprites;
     ALLEGRO_BITMAP* collision_sprite;
 } CollisionTargetArea;
 
@@ -43,6 +44,9 @@ typedef struct {
     int obstacle_count;
 
     int score_necessary;
+
+    float start_y;
+    ALLEGRO_BITMAP* backgroud;
 } LevelDefinition;
 
 typedef enum {
@@ -53,8 +57,8 @@ typedef enum {
 } ShotResult;
 
 extern LevelDefinition levels[];
-extern const int level_count;
-ShotResult level_check_shot(const LevelDefinition* level, float x, float y);
+extern const int levels_count;
+ShotResult check_shot_result(const LevelDefinition* level, float x, float y);
 extern LevelExplanation levels_context[];
 void draw_explanation(ALLEGRO_FONT* font, LevelExplanation* levels_context);
 

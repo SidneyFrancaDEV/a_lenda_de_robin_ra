@@ -156,6 +156,15 @@
   </ItemGroup>
   <ItemGroup>
     <Image Include="assets\backgrounds\background_treinamento.jpg" />
+    <Image Include="assets\backgrounds\level_1.png" />
+    <Image Include="assets\backgrounds\level_2.png" />
+    <Image Include="assets\backgrounds\level_3.png" />
+    <Image Include="assets\backgrounds\level_4.png" />
+    <Image Include="assets\backgrounds\level_5.png" />
+    <Image Include="assets\backgrounds\level_6.png" />
+    <Image Include="assets\backgrounds\level_7.png" />
+    <Image Include="assets\backgrounds\level_8.png" />
+    <Image Include="assets\backgrounds\tutorial.png" />
     <Image Include="assets\sprites\robin_ra.png" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
