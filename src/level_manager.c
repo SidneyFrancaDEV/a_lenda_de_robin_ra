@@ -64,7 +64,7 @@ static const CollisionArea level_8_obstacles[] = {
 LevelDefinition levels[] = {
 	{
 		.title = "POSTO DA LAGOA",
-		.objective = "Acerte o alvo passando entre a pedra e o galho",
+		.objective = "Passe entre a pedra e o galho.",
 		.function_type = FUNC_LINEAR,
 		.initial_a = 0.0f,
 		.initial_b = 1.4f,
@@ -86,7 +86,7 @@ LevelDefinition levels[] = {
 	},
 	{
 		.title = "CLAREIRA DAS PEDRAS MUSGOSAS",
-		.objective = "Contorne o monolito com uma parabola",
+		.objective = "Contorne o monólito com uma parábola.",
 		.function_type = FUNC_QUADRATIC,
 		.initial_a = 0.0f,
 		.initial_b = 0.5f,
@@ -108,7 +108,7 @@ LevelDefinition levels[] = {
 	},
 	{
 		.title = "TUNEL DAS RAIZES BAIXAS",
-		.objective = "Passe sob as raizes e suba sobre o tronco",
+		.objective = "Passe por baixo das raízes e por cima do tronco.",
 		.function_type = FUNC_EXPONENTIAL,
 		.initial_a = 0.1f,
 		.initial_b = 1.0f,
@@ -130,7 +130,7 @@ LevelDefinition levels[] = {
 	},
 	{
 		.title = "AQUEDUTO QUEBRADO",
-		.objective = "Suba rapido sobre a coluna e passe sob o arco",
+		.objective = "Passe por cima da coluna e por baixo do arco.",
 		.function_type = FUNC_LOGARITHMIC,
 		.initial_a = 0.5f,
 		.initial_b = 4.0f,
@@ -151,8 +151,8 @@ LevelDefinition levels[] = {
 		.backgroud = NULL
 	},
 	{
-		.title = "COPA DAS ARVORES GIGANTES",
-		.objective = "Desvie dos troncos em onda ate o ninho",
+		.title = "COPA DAS ÁRVORES GIGANTES",
+		.objective = "Desvie dos troncos e acerte o ninho.",
 		.function_type = FUNC_SINUSOIDAL,
 		.initial_a = -1.5f,
 		.initial_b = 0.5f,
@@ -174,7 +174,7 @@ LevelDefinition levels[] = {
 	},
 	{
 		.title = "FORTALEZA DO BREJO - ATO I",
-		.objective = "Supere a muralha sem usar tiro reto!",
+		.objective = "Passe por cima da muralha.",
 		.function_type = FUNC_NONE,
 		.initial_a = 0.0f,
 		.initial_b = 1.4f,
@@ -195,8 +195,8 @@ LevelDefinition levels[] = {
 		.backgroud = NULL
 	},
 	{
-		.title = "SALOES ALAGADOS - ATO II",
-		.objective = "Supere o totem e o arco sem usar tiro reto!",
+		.title = "SALÕES ALAGADOS - ATO II",
+		.objective = "Contorne o totem e passe sob o arco.",
 		.function_type = FUNC_NONE,
 		.initial_a = 0.0f,
 		.initial_b = 1.0f,
@@ -217,8 +217,8 @@ LevelDefinition levels[] = {
 		.backgroud = NULL
 	},
 	{
-		.title = "CAMARA DO TRONO - ATO III",
-		.objective = "Derrote o Boss final e salve a Princesa!",
+		.title = "CÂMARA DO TRONO - ATO III",
+		.objective = "Derrote o chefe final e salve a princesa.",
 		.function_type = FUNC_NONE,
 		.initial_a = 0.0f,
 		.initial_b = 1.0f,
@@ -283,57 +283,54 @@ ShotResult check_shot_result(const LevelDefinition* level, float x, float y) {
 
 LevelExplanation levels_context[] = {
 	{
-        "Caos — A Equação do Caos (Livre)",
-        "Quando o campo vira um verdadeiro teste de improviso contra os planos dos vilões, cabe a você escolher a flecha certa e moldar sua trajetória para vencer o caos.",
-        "a, b e c (Seu Arsenal Completo): Aqui você pode escolher qualquer uma das cinco funções e combinar seus parâmetros livremente. Cada letra terá uma função diferente dependendo da flecha escolhida.",
+        "Escolha a trajetória",
+        "Clique numa função ou use as teclas de 1 a 5. A função escolhida define o desenho da trajetória.",
+        "Mude uma letra de cada vez e veja como os pontos amarelos marcam o início do voo. Pressione Espaço para disparar.",
         "",
         "",
         true
     },
     {
-        "Linear — O Disparo Certeiro (y = ax + b)",
-        "Forjada pelos arqueiros do pântano, a Flecha Reta corta o ar em uma linha firme e previsível. É a escolha ideal para quem busca precisão e quer atingir seus alvos com um disparo direto.",
-        "A (Inclinação): Define o quanto a reta sobe ou desce. Se A for positivo, a reta sobe da esquerda para a direita. Se for negativo, ela desce. Quanto maior o valor de A, mais inclinada fica a reta.",
-        "B (Altura Inicial): Aumentar B faz com que a reta suba no eixo Y, enquanto diminuir B faz ela descer.",
+        "Linear · y = ax + b",
+        "Na função linear, a flecha segue em linha reta. A inclinação é a mesma do início ao fim.",
+        "Com a positivo, a flecha sobe. Com a negativo, desce. Com a igual a zero, segue na mesma altura.",
+        "b é a altura de saída. Aumente b e a reta inteira sobe com a mesma inclinação.",
         "",
         true
 	},
 	{
-        "Quadrática — O Impacto da Parábola (y = ax² + bx + c)",
-        "Encantada pelas forças da natureza, a Flecha da Parábola descreve uma curva pelo céu, subindo e descendo durante seu percurso. Seu formato permite passar por cima de obstáculos e alcançar alvos em diferentes alturas.",
-        "A (Curvatura): Define para qual direção a parábola está virada. Se A for positivo, ela fica em formato de U. Se for negativo, fica em formato de arco invertido. Quanto maior o valor de A, mais fechada fica a curva.",
-        "B (Inclinação): Influencia a inclinação da curva e a posição do seu ponto mais alto ou mais baixo. Alterar B faz esse ponto se deslocar para a esquerda ou para a direita.",
-        "C (Altura Inicial):  Define o ponto onde a parábola cruza o eixo Y. Aumentar C faz esse ponto ficar mais alto, enquanto diminuir C faz ele ficar mais baixo.",
+        "Quadrática · y = ax² + bx + c",
+        "A função quadrática desenha uma parábola. Ela pode abrir para cima, como um U, ou para baixo, como um arco.",
+        "Com a positivo, a curva abre para cima. Com a negativo, abre para baixo. Quando a fica perto de zero, a curva fica mais aberta.",
+        "Com b positivo, a flecha sai subindo. Com b negativo, sai descendo. Mudar b também move o topo ou o fundo da curva.",
+        "c é a altura inicial. Aumente c para subir a curva inteira sem mudar seu formato.",
         true
 	},
 	{
-        "Exponencial — A Ascensão Implacável (y = a * (b^x) + c)",
-        "Dizem as lendas do brejo que esta flecha guarda uma energia misteriosa. Seu movimento pode começar devagar e ganhar intensidade rapidamente, surpreendendo qualquer vilão que estiver pelo caminho.",
-        "A (Multiplicador): Multiplica os valores da função. Quanto maior A, maior a variação da altura da flecha. Se A for negativo, a curva fica invertida.",
-        "B (Crescimento): Define como a flecha muda de altura. Se B for maior que 1, a flecha sobe cada vez mais rápido. Se B estiver entre 0 e 1, ela desce gradualmente em direção ao solo.",
-        "C (Altura de Referência): Define a altura (eixo Y) de onde a curva se aproxima. Quanto maior C, mais alto será esse ponto.",
+        "Exponencial · y = a · b^x + c",
+        "Na exponencial, a distância até a altura c muda sempre na mesma proporção. A flecha pode se aproximar dessa altura ou se afastar.",
+        "Com a positivo, a flecha sai acima da altura c. Com a negativo, sai abaixo. Com a igual a zero, segue na altura c.",
+        "Use b positivo. Se for maior que um, a flecha se afasta da altura c. Abaixo de um, se aproxima. Se for igual a um, segue na mesma altura.",
+        "Aumente c para levantar a curva inteira. Preste atenção à altura de saída para passar por baixo das raízes.",
         true
     },
     {
-        "Logarítmica — O Gancho do Pântano (y = a * ln(bx + 1) + c)",
-        "Criada pelos inventores mais astutos do pântano, a Flecha do Gancho sobe rapidamente no início do percurso, mas vai perdendo intensidade conforme avança. Uma trajetória diferente para surpreender os inimigos!",
-        "A (Altura da Flecha): Controla o quanto a flecha sobe ou desce durante o voo. Quanto maior A, maior a subida. Com A negativo, a flecha desce.",
-        "B (Velocidade da Curva): Controla o quanto a flecha sobe logo no começo do voo. Quanto maior B, mais rápido ela sobe no início.",
-        "C (Altura de Início): Define em qual altura a flecha começa no gráfico. Quanto maior C, mais alto ela começa. Quanto menor C, mais baixo ela começa.",
+        "Logarítmica · y = a · ln(bx + 1) + c",
+        "Com b positivo, a curva logarítmica começa mais inclinada e vai ficando mais plana conforme a flecha avança.",
+        "Com b positivo, a flecha sobe se a for positivo e desce se a for negativo.",
+        "Com b positivo, aumentar b deixa a saída mais inclinada. Ao diminuir b, o voo começa mais suave.",
+        "c é a altura inicial. Aumente c para começar mais alto, mantendo o formato da curva.",
         true
     },
     {
-        "Senoidal — A Dança das Marés (y = a * sen(bx) + c)",
-        "Impregnada com a magia das águas e dos ventos, a Flecha das Marés percorre o campo em movimentos ondulatórios. Sua trajetória sobe e desce continuamente, criando ondas capazes de contornar obstáculos e confundir os adversários.",
-        "A (Amplitude): Define a altura das ondas. Quanto maior A, mais alto e mais baixo a flecha vai chegar. Se A for negativo, a onda começa descendo em vez de subir.",
-        "B (Frequência): Define quantas vezes a flecha sobe e desce. Quanto maior B em módulo, mais ondas aparecem ao longo do percurso.",
-        "C (Altura Média): Define o ponto de início no eixo Y. Aumentar C faz as ondas ficarem mais altas no gráfico, enquanto diminuir C faz elas ficarem mais baixas.",
+        "Senoidal · y = a · sen(bx) + c",
+        "Na senoidal, a flecha sobe e desce em um padrão que se repete. Use esse movimento para desviar dos troncos.",
+        "Com a perto de zero, a flecha sobe e desce menos. Trocar o sinal de a inverte a onda.",
+        "Com b positivo, aumente b para a flecha subir e descer mais vezes no mesmo trecho. Trocar o sinal de b inverte a onda.",
+        "c é a altura de saída. Também é a altura que fica no meio das subidas e descidas da onda.",
         true
 	}
 };
-
-
-
 void draw_explanation(ALLEGRO_FONT* font, LevelExplanation* levels_context) {
 	if (!levels_context->status || font == NULL)
 		return;
@@ -376,25 +373,25 @@ void draw_explanation(ALLEGRO_FONT* font, LevelExplanation* levels_context) {
 
 	// historia da flecha (altura fixa)
 	if (levels_context->history != NULL) {
-		al_draw_text(font, c_section, text_x, cursor_y, ALLEGRO_ALIGN_LEFT, "A LENDA DA FLECHA:");
+		al_draw_text(font, c_section, text_x, cursor_y, ALLEGRO_ALIGN_LEFT, "Como a função se comporta");
 		cursor_y += line_h * 1.2f;
 
 		al_draw_multiline_text(font, c_text, text_x, cursor_y, text_max_w, line_h, ALLEGRO_ALIGN_LEFT, levels_context->history);
-		cursor_y += line_h * 4.5f;
+		cursor_y += line_h * 2.5f;
 	}
 
 	//parametros
-	al_draw_text(font, c_section, text_x, cursor_y, ALLEGRO_ALIGN_LEFT, "COMO OS PARAMETROS FUNCIONAM:");
+	al_draw_text(font, c_section, text_x, cursor_y, ALLEGRO_ALIGN_LEFT, "O que cada letra faz");
 	cursor_y += line_h * 1.2f;
 
 	if (levels_context->explanation_a != NULL) {
 		al_draw_multiline_text(font, c_text, text_x, cursor_y, text_max_w, line_h, ALLEGRO_ALIGN_LEFT, levels_context->explanation_a);
-		cursor_y += line_h * 4.0f;
+		cursor_y += line_h * 2.25f;
 	}
 
 	if (levels_context->explanation_b != NULL) {
 		al_draw_multiline_text(font, c_text, text_x, cursor_y, text_max_w, line_h, ALLEGRO_ALIGN_LEFT, levels_context->explanation_b);
-		cursor_y += line_h * 4.0f;
+		cursor_y += line_h * 2.25f;
 	}
 
 	if (levels_context->explanation_c != NULL) {
@@ -402,5 +399,5 @@ void draw_explanation(ALLEGRO_FONT* font, LevelExplanation* levels_context) {
 	}
 
 	// 4. Rodapé
-	al_draw_text(font, c_hint, SCREEN_WIDTH / 2.0f, box_y2 - padding - (line_h * 0.6f), ALLEGRO_ALIGN_CENTER, "[ENTER] ou Clique para iniciar o disparo");
+	al_draw_text(font, c_hint, SCREEN_WIDTH / 2.0f, box_y2 - padding - (line_h * 0.6f), ALLEGRO_ALIGN_CENTER, "Enter ou clique · Começar fase");
 }

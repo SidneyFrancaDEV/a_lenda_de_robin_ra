@@ -15,7 +15,7 @@
 #define WORLD_BASE_X  224.0f
 #define WORLD_BASE_Y  (SCREEN_HEIGHT - BOTTOM_PANEL_HEIGHT - GRAPH_GAP)
 
-// Convers„o de unidades matem·tica para pixels da tela
+// Convers√£o de unidades matem√°tica para pixels da tela
 float scale_to_screen_x(float math_x);
 float scale_to_screen_y(float math_y);
 

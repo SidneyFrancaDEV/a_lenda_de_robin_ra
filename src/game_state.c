@@ -56,11 +56,11 @@ void level_complete_process_events(ALLEGRO_EVENT* event, GameContext* ctx, ALLEG
         float text_height_regular = al_get_font_line_height(font_regular);
         float text_height_bold = al_get_font_line_height(font_bold);
 
-        float width_next_level_regular = al_get_text_width(font_regular, "Proximo Nivel");
-        float width_next_level_bold = al_get_text_width(font_bold, "> Proximo Nivel <");
+        float width_next_level_regular = al_get_text_width(font_regular, "Continuar");
+        float width_next_level_bold = al_get_text_width(font_bold, "> Continuar <");
 
-        float width_selection_regular = al_get_text_width(font_regular, "Seleção");
-        float width_selection_bold = al_get_text_width(font_bold, "> Seleção <");
+        float width_selection_regular = al_get_text_width(font_regular, "Escolher fase");
+        float width_selection_bold = al_get_text_width(font_bold, "> Escolher fase <");
 
         float width_menu_regular = al_get_text_width(font_regular, "Menu");
         float width_menu_bold = al_get_text_width(font_bold, "> Menu <");
@@ -149,14 +149,14 @@ void menu_process_events(ALLEGRO_EVENT* event, GameContext* ctx, ALLEGRO_FONT* f
         float text_height_regular = al_get_font_line_height(font_regular);
         float text_height_bold = al_get_font_line_height(font_bold);
 
-        float width_init_regular = al_get_text_width(font_regular, "INICIAR JOGO");
-        float width_init_bold = al_get_text_width(font_bold, "> INICIAR JOGO <");
+        float width_init_regular = al_get_text_width(font_regular, "Jogar");
+        float width_init_bold = al_get_text_width(font_bold, "> Jogar <");
 
-        float width_tutorial_regular = al_get_text_width(font_regular, "INSTRUCOES DE JOGO");
-        float width_tutorial_bold = al_get_text_width(font_bold, "> INSTRUCOES DE JOGO <");
+        float width_tutorial_regular = al_get_text_width(font_regular, "Como jogar");
+        float width_tutorial_bold = al_get_text_width(font_bold, "> Como jogar <");
 
-        float width_exit_regular = al_get_text_width(font_regular, "SAIR DO JOGO");
-        float width_exit_bold = al_get_text_width(font_bold, "> SAIR DO JOGO <");
+        float width_exit_regular = al_get_text_width(font_regular, "Sair");
+        float width_exit_bold = al_get_text_width(font_bold, "> Sair <");
 
         bool clicked = (event->type == ALLEGRO_EVENT_MOUSE_BUTTON_DOWN && event->mouse.button == 1);
 
@@ -258,11 +258,11 @@ void game_over_process_events(ALLEGRO_EVENT* event, GameContext* ctx, LevelState
         float regular_text_height = al_get_font_line_height(font_regular);
         float bold_text_height = al_get_font_line_height(font_bold);
 
-        float width_try_again_regular = al_get_text_width(font_regular, "Tentar Novamente");
-        float width_try_again_bold = al_get_text_width(font_bold, "> Tentar Novamente <");
+        float width_try_again_regular = al_get_text_width(font_regular, "Tentar de novo");
+        float width_try_again_bold = al_get_text_width(font_bold, "> Tentar de novo <");
 
-        float width_selection_regular = al_get_text_width(font_regular, "Seleção");
-        float width_selection_bold = al_get_text_width(font_bold, "> Seleção <");
+        float width_selection_regular = al_get_text_width(font_regular, "Escolher fase");
+        float width_selection_bold = al_get_text_width(font_bold, "> Escolher fase <");
 
         float width_menu_regular = al_get_text_width(font_regular, "Menu");
         float width_menu_bold = al_get_text_width(font_bold, "> Menu <");
@@ -343,19 +343,15 @@ void menu_render( ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int selec
     ALLEGRO_COLOR color_tutorial = (select_option == 2) ? selected : c_white;
     ALLEGRO_COLOR color_exit = (select_option == 3) ? selected : c_white;
 
-    ALLEGRO_FONT* font_start = (select_option == 1) ? font_bold : font_regular;
-    ALLEGRO_FONT* font_tutorial = (select_option == 2) ? font_bold : font_regular;
-    ALLEGRO_FONT* font_exit = (select_option == 3) ? font_bold : font_regular;
-
-    const char* text_init = (select_option == 1) ? "> INICIAR JOGO <" : "INICIAR JOGO";
-    const char* text_selection = (select_option == 2) ? "> INSTRUCOES DE JOGO <" : "INSTRUCOES DE JOGO";
-    const char* text_exit = (select_option == 3) ? "> SAIR DO JOGO <" : "SAIR DO JOGO";
+    const char* text_init = (select_option == 1) ? "> Jogar <" : "Jogar";
+    const char* text_selection = (select_option == 2) ? "> Como jogar <" : "Como jogar";
+    const char* text_exit = (select_option == 3) ? "> Sair <" : "Sair";
 
     al_clear_to_color(al_map_rgb(20, 20, 30));
     al_draw_text(font_bold, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, SCREEN_HEIGHT * 0.20, ALLEGRO_ALIGN_CENTER, "A LENDA DE ROBIN RÃ");
-    al_draw_text(font_start, color_start, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 10, ALLEGRO_ALIGN_CENTER, text_init);
-    al_draw_text(font_tutorial, color_tutorial, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 40, ALLEGRO_ALIGN_CENTER, text_selection);
-    al_draw_text(font_exit, color_exit, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 70, ALLEGRO_ALIGN_CENTER, text_exit);
+    al_draw_text(font_regular, color_start, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 10, ALLEGRO_ALIGN_CENTER, text_init);
+    al_draw_text(font_regular, color_tutorial, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 40, ALLEGRO_ALIGN_CENTER, text_selection);
+    al_draw_text(font_regular, color_exit, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 70, ALLEGRO_ALIGN_CENTER, text_exit);
     al_draw_text(font_bold, c_white, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 1.2 , ALLEGRO_ALIGN_CENTER, "© DELTA_OPS 2026");
 }
 
@@ -388,18 +384,18 @@ void select_level_render(ALLEGRO_FONT* font, GameContext game_context, float mou
     ALLEGRO_COLOR color_selected = al_map_rgb(235, 195, 55);
 
     const char* labels[8] = {
-        "LINEAR", "QUADRATICA", "EXPONENCIAL", "LOGARITMICA",
-        "SENOIDAL", "BOSS ATO I", "BOSS ATO II", "BOSS FINAL"
+        "Linear", "Quadrática", "Exponencial", "Logarítmica",
+        "Senoidal", "Chefe - Ato I", "Chefe - Ato II", "Chefe final"
     };
 
-    const char* label = "PONTUAÇÃO : ";
+    const char* label = "Pontuação: ";
     int text_x = 20;
     int text_y = 20;
     int label_width = al_get_text_width(font, label);
 
     al_clear_to_color(al_map_rgb(20, 38, 26));
 
-    al_draw_text(font, color_selected, SCREEN_WIDTH / 2, 20, ALLEGRO_ALIGN_CENTER, "TELA DE SELEÇÃO");
+    al_draw_text(font, color_selected, SCREEN_WIDTH / 2, 20, ALLEGRO_ALIGN_CENTER, "Escolha uma fase");
     al_draw_text(font, color_selected, 20, 20, ALLEGRO_ALIGN_LEFT, label);
     al_draw_textf(font, color_free, text_x + label_width, text_y, ALLEGRO_ALIGN_LEFT, "%d", game_context.score);
 
@@ -426,12 +422,8 @@ void game_over_render(ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int s
     ALLEGRO_COLOR color_selection = (select_option == 2) ? selected : color_white;
     ALLEGRO_COLOR color_menu = (select_option == 3) ? selected : color_white;
 
-    ALLEGRO_FONT* font_try_again = (select_option == 1) ? font_bold : font_regular;
-    ALLEGRO_FONT* font_selection = (select_option == 2) ? font_bold : font_regular;
-    ALLEGRO_FONT* font_menu = (select_option == 3) ? font_bold : font_regular;
-
-    const char* label_try_again = (select_option == 1) ? "> Tentar Novamente <" : "Tentar Novamente";
-    const char* label_selection = (select_option == 2) ? "> Seleção <" : "Seleção";
+    const char* label_try_again = (select_option == 1) ? "> Tentar de novo <" : "Tentar de novo";
+    const char* label_selection = (select_option == 2) ? "> Escolher fase <" : "Escolher fase";
     const char* label_menu = (select_option == 3) ? "> Menu <" : "Menu";
 
     float position_x = SCREEN_WIDTH / 2.0f;
@@ -439,10 +431,10 @@ void game_over_render(ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int s
 
     al_clear_to_color(al_map_rgb(18, 24, 21));
 
-    al_draw_text(font_bold, color_red, position_x, SCREEN_HEIGHT * 0.20f, ALLEGRO_ALIGN_CENTER, "GAME OVER");
-    al_draw_text(font_try_again, color_try_again, position_x, SCREEN_HEIGHT / 2 + 10, ALLEGRO_ALIGN_CENTER, label_try_again);
-    al_draw_text(font_selection, color_selection, position_x, SCREEN_HEIGHT / 2 + 40, ALLEGRO_ALIGN_CENTER, label_selection);
-    al_draw_text(font_menu, color_menu, position_x, SCREEN_HEIGHT / 2 + 70, ALLEGRO_ALIGN_CENTER, label_menu);
+    al_draw_text(font_bold, color_red, position_x, SCREEN_HEIGHT * 0.20f, ALLEGRO_ALIGN_CENTER, "Sem disparos");
+    al_draw_text(font_regular, color_try_again, position_x, SCREEN_HEIGHT / 2 + 10, ALLEGRO_ALIGN_CENTER, label_try_again);
+    al_draw_text(font_regular, color_selection, position_x, SCREEN_HEIGHT / 2 + 40, ALLEGRO_ALIGN_CENTER, label_selection);
+    al_draw_text(font_regular, color_menu, position_x, SCREEN_HEIGHT / 2 + 70, ALLEGRO_ALIGN_CENTER, label_menu);
 }
 
 void level_complete_render(ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int select_option) {
@@ -455,12 +447,8 @@ void level_complete_render(ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, 
     ALLEGRO_COLOR color_selection = (select_option == 2) ? selected : c_white;
     ALLEGRO_COLOR color_menu = (select_option == 3) ? selected : c_white;
 
-    ALLEGRO_FONT* font_next_level = (select_option == 1) ? font_bold : font_regular;
-    ALLEGRO_FONT* font_selection = (select_option == 2) ? font_bold : font_regular;
-    ALLEGRO_FONT* font_menu = (select_option == 3) ? font_bold : font_regular;
-
-    const char* text_next_level = (select_option == 1) ? "> Proximo Nivel <" : "Proximo Nivel";
-    const char* text_selection = (select_option == 2) ? "> Seleção <" : "Seleção";
+    const char* text_next_level = (select_option == 1) ? "> Continuar <" : "Continuar";
+    const char* text_selection = (select_option == 2) ? "> Escolher fase <" : "Escolher fase";
     const char* text_menu = (select_option == 3) ? "> Menu <" : "Menu";
 
     al_clear_to_color(green_bg);
@@ -472,12 +460,12 @@ void level_complete_render(ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, 
     float title_y2 = SCREEN_HEIGHT * 0.27f;
 
     al_draw_line(title_x1 + 12, title_y2 - 28, title_x2 - 12, title_y2 - 28,selected, 1.0f);
-    al_draw_text(font_bold,selected,SCREEN_WIDTH / 2.0f,(title_y1 + title_y2) / 2.0f - al_get_font_line_height(font_bold) / 2.0f,ALLEGRO_ALIGN_CENTER," LEVEL COMPLETO! " );
-    al_draw_text(font_regular, c_white, SCREEN_WIDTH / 2.0f, title_y2 - 10 - al_get_font_line_height(font_bold) / 2.0f, ALLEGRO_ALIGN_CENTER, "VOCÊ ACERTOU SEUS ALVOS!");
+    al_draw_text(font_bold,selected,SCREEN_WIDTH / 2.0f,(title_y1 + title_y2) / 2.0f - al_get_font_line_height(font_bold) / 2.0f,ALLEGRO_ALIGN_CENTER,"Fase concluída" );
+    al_draw_text(font_regular, c_white, SCREEN_WIDTH / 2.0f, title_y2 - 10 - al_get_font_line_height(font_bold) / 2.0f, ALLEGRO_ALIGN_CENTER, "Alvo acertado!");
 
-    al_draw_text(font_next_level, color_next_level, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 10, ALLEGRO_ALIGN_CENTER, text_next_level);
-    al_draw_text(font_selection, color_selection, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 40, ALLEGRO_ALIGN_CENTER, text_selection);
-    al_draw_text(font_menu, color_menu, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 70, ALLEGRO_ALIGN_CENTER, text_menu);
+    al_draw_text(font_regular, color_next_level, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 10, ALLEGRO_ALIGN_CENTER, text_next_level);
+    al_draw_text(font_regular, color_selection, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 40, ALLEGRO_ALIGN_CENTER, text_selection);
+    al_draw_text(font_regular, color_menu, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 70, ALLEGRO_ALIGN_CENTER, text_menu);
 }
 
 void game_win_render(ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int select_option, int score) {
@@ -490,14 +478,11 @@ void game_win_render(ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int se
     ALLEGRO_COLOR color_selection = (select_option == 1) ? selected : c_white;
     ALLEGRO_COLOR color_menu = (select_option == 2) ? selected : c_white;
 
-    ALLEGRO_FONT* font_selection = (select_option == 1) ? font_bold : font_regular;
-    ALLEGRO_FONT* font_menu = (select_option == 2) ? font_bold : font_regular;
-
     al_clear_to_color(al_map_rgb(20, 20, 30));
-    al_draw_text(font_bold, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, SCREEN_HEIGHT * 0.20, ALLEGRO_ALIGN_CENTER, "TODAS AS FASES CONCLUIDAS");
+    al_draw_text(font_bold, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, SCREEN_HEIGHT * 0.20, ALLEGRO_ALIGN_CENTER, "Princesa resgatada!");
     al_draw_textf(font_bold, selected, SCREEN_WIDTH / 2, SCREEN_HEIGHT * 0.30, ALLEGRO_ALIGN_CENTER, "Alvos acertados: %d", score);
-    al_draw_text(font_selection, color_selection, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 10, ALLEGRO_ALIGN_CENTER, "Seleção");
-    al_draw_text(font_menu, color_menu, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 40, ALLEGRO_ALIGN_CENTER, "Menu");
+    al_draw_text(font_regular, color_selection, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 10, ALLEGRO_ALIGN_CENTER, "Escolher fase");
+    al_draw_text(font_regular, color_menu, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 40, ALLEGRO_ALIGN_CENTER, "Menu");
 }
 
 LevelContext verificate_click(float mouse_x, float mouse_y, int player_score) {

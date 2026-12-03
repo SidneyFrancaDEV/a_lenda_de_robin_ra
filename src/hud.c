@@ -30,7 +30,7 @@ void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT
 
 	al_draw_filled_rectangle(shots_x1, y1, shots_x2, y2, c_green);
 	al_draw_rectangle(shots_x1, y1, shots_x2, y2, c_yellow, 1);
-	al_draw_textf(font, c_white,(shots_x1 + shots_x2) / 2.0f, top_font_y,ALLEGRO_ALIGN_CENTER, "DISPAROS : %d", state.current_lives);
+	al_draw_textf(font, c_white,(shots_x1 + shots_x2) / 2.0f, top_font_y,ALLEGRO_ALIGN_CENTER, "Disparos: %d", state.current_lives);
 
 	// TITULO DA FASE
 	al_draw_textf(tittle, c_yellow, SCREEN_WIDTH / 2.0f, top_font_y, ALLEGRO_ALIGN_CENTER, "%s", title_level);
@@ -41,7 +41,7 @@ void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT
 
 	al_draw_filled_rectangle(score_x1, y1, score_x2, y2, c_green);
 	al_draw_rectangle(score_x1, y1, score_x2, y2, c_yellow, 1);
-	al_draw_textf(font, c_white,(score_x1 + score_x2) / 2.0f, top_font_y,ALLEGRO_ALIGN_CENTER, "PONTUACAO : %d", state.current_score);
+	al_draw_textf(font, c_white,(score_x1 + score_x2) / 2.0f, top_font_y,ALLEGRO_ALIGN_CENTER, "Pontuação: %d", state.current_score);
 
 
 	int panel_y = SCREEN_HEIGHT - BOTTOM_PANEL_HEIGHT;
@@ -58,10 +58,10 @@ void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT
 	switch (function_type)
 	{
 	case FUNC_NONE:
-		al_draw_textf(font, c_white, param_between, panel_y + (SCREEN_HEIGHT * 0.015), ALLEGRO_ALIGN_CENTER, "NENHUMA FUNÇÃO SELECIONADA");
+		al_draw_textf(font, c_white, param_between, panel_y + (SCREEN_HEIGHT * 0.015), ALLEGRO_ALIGN_CENTER, "Escolha uma função");
 			break;
 	case FUNC_LINEAR:
-		al_draw_textf(font, c_selected, param_between, panel_y + (SCREEN_HEIGHT * 0.015), ALLEGRO_ALIGN_CENTER, "f(x) = (a * x) + b");
+		al_draw_textf(font, c_selected, param_between, panel_y + (SCREEN_HEIGHT * 0.015), ALLEGRO_ALIGN_CENTER, "f(x) = ax + b");
 		break;
 	case FUNC_QUADRATIC:
 		al_draw_textf(font, c_selected, param_between, panel_y + (SCREEN_HEIGHT * 0.015), ALLEGRO_ALIGN_CENTER, "f(x) = ax² + bx + c");
@@ -70,10 +70,10 @@ void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT
 		al_draw_textf(font, c_selected, param_between, panel_y + (SCREEN_HEIGHT * 0.015), ALLEGRO_ALIGN_CENTER, "f(x) = a · b^x + c");
 		break;
 	case FUNC_LOGARITHMIC:
-		al_draw_textf(font, c_selected, param_between, panel_y + (SCREEN_HEIGHT * 0.015), ALLEGRO_ALIGN_CENTER, "f(x) = a·ln(bx + 1) + c");
+		al_draw_textf(font, c_selected, param_between, panel_y + (SCREEN_HEIGHT * 0.015), ALLEGRO_ALIGN_CENTER, "f(x) = a · ln(bx + 1) + c");
 		break;
 	case FUNC_SINUSOIDAL:
-		al_draw_textf(font, c_selected, param_between, panel_y + (SCREEN_HEIGHT * 0.015), ALLEGRO_ALIGN_CENTER, "f(x) = a . sin(bx) + c");
+		al_draw_textf(font, c_selected, param_between, panel_y + (SCREEN_HEIGHT * 0.015), ALLEGRO_ALIGN_CENTER, "f(x) = a · sen(bx) + c");
 		break;
 	}
 	
@@ -170,9 +170,9 @@ void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT
 	color_sinusoidal = (function_type == FUNC_SINUSOIDAL) ? c_selected : color_sinusoidal;
 
 	al_draw_text(font, color_linear, SCREEN_WIDTH * 0.09, letter_functions_y, ALLEGRO_ALIGN_CENTER, "LINEAR");
-	al_draw_text(font, color_quadratic, SCREEN_WIDTH * 0.20, letter_functions_y, ALLEGRO_ALIGN_CENTER, "QUADRATICA");
+	al_draw_text(font, color_quadratic, SCREEN_WIDTH * 0.20, letter_functions_y, ALLEGRO_ALIGN_CENTER, "QUADRÁTICA");
 	al_draw_text(font, color_exponential, SCREEN_WIDTH * 0.31, letter_functions_y, ALLEGRO_ALIGN_CENTER, "EXPONENCIAL");
-	al_draw_text(font, color_logarithmic, SCREEN_WIDTH * 0.42, letter_functions_y, ALLEGRO_ALIGN_CENTER, "LOGARITMICA");
+	al_draw_text(font, color_logarithmic, SCREEN_WIDTH * 0.42, letter_functions_y, ALLEGRO_ALIGN_CENTER, "LOGARÍTMICA");
 	al_draw_text(font, color_sinusoidal, SCREEN_WIDTH * 0.53, letter_functions_y, ALLEGRO_ALIGN_CENTER, "SENOIDAL");
 
 
