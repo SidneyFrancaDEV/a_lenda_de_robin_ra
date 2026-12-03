@@ -77,9 +77,9 @@ void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT
 		break;
 	}
 	
-	ALLEGRO_COLOR color_a = (player_input->select_param == 1) ? c_selected : c_white;
-	ALLEGRO_COLOR color_b = (player_input->select_param == 2) ? c_selected : c_white;
-	ALLEGRO_COLOR color_c = (player_input->select_param == 3) ? c_selected : c_white;
+	ALLEGRO_COLOR color_a = player_input->a.disabled ? c_disabled : c_yellow;
+	ALLEGRO_COLOR color_b = player_input->b.disabled ? c_disabled : c_yellow;
+	ALLEGRO_COLOR color_c = player_input->c.disabled ? c_disabled : c_yellow;
 
 	// PARAMETROS DA FUNCAO
 
@@ -101,11 +101,11 @@ void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT
 	font_center_y = ((param_y_a + a_y) / 2.0f) - al_get_font_line_height(font) / 2.0f;
 
 	al_draw_filled_rectangle(param_min_x, param_y_a, param_max_x, a_y, c_green);
-	al_draw_rectangle(param_min_x, param_y_a, param_max_x, a_y, c_yellow, selected_a ? 3.0f : 2.0f);
-	al_draw_filled_rectangle(param_min_x, param_y_a, letter_x2, a_y, c_selected);
+	al_draw_rectangle(param_min_x, param_y_a, param_max_x, a_y, color_a, selected_a ? 3.0f : 2.0f);
+	al_draw_filled_rectangle(param_min_x, param_y_a, letter_x2, a_y, color_a);
 
 	al_draw_text(font, c_black_green, (param_min_x + letter_x2) / 2.0f, font_center_y, ALLEGRO_ALIGN_CENTER, "A");
-	al_draw_textf(font, selected_a ? c_selected : c_white, param_between, font_center_y, ALLEGRO_ALIGN_CENTER, "%.1f", player_input->a.value);
+	al_draw_textf(font, selected_a ? c_selected : c_white, param_between, font_center_y, ALLEGRO_ALIGN_CENTER, player_input->a.disabled ? "%.1f (fixo)" : "%.1f", player_input->a.value);
 
 	// PARAMETRO B
 	bool selected_b = (player_input->select_param == 2);
@@ -114,11 +114,11 @@ void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT
 	font_center_y = ((param_y_b + b_y) / 2.0f) - al_get_font_line_height(font) / 2.0f;
 
 	al_draw_filled_rectangle(param_min_x, param_y_b, param_max_x, b_y, c_green);
-	al_draw_rectangle(param_min_x, param_y_b, param_max_x, b_y, c_yellow, selected_b ? 3.0f : 2.0f);
-	al_draw_filled_rectangle(param_min_x, param_y_b, letter_x2, b_y, c_selected);
+	al_draw_rectangle(param_min_x, param_y_b, param_max_x, b_y, color_b, selected_b ? 3.0f : 2.0f);
+	al_draw_filled_rectangle(param_min_x, param_y_b, letter_x2, b_y, color_b);
 
 	al_draw_text(font, c_black_green, (param_min_x + letter_x2) / 2.0f, font_center_y, ALLEGRO_ALIGN_CENTER, "B");
-	al_draw_textf(font, selected_b ? c_selected : c_white, param_between, font_center_y, ALLEGRO_ALIGN_CENTER, "%.1f", player_input->b.value);
+	al_draw_textf(font, selected_b ? c_selected : c_white, param_between, font_center_y, ALLEGRO_ALIGN_CENTER, player_input->b.disabled ? "%.1f (fixo)" : "%.1f", player_input->b.value);
 
 	// PARAMETRO C
 
@@ -128,11 +128,11 @@ void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT
 	font_center_y = ((param_y_c + c_y) / 2.0f) - al_get_font_line_height(font) / 2.0f;
 
 	al_draw_filled_rectangle(param_min_x, param_y_c, param_max_x, c_y, c_green);
-	al_draw_rectangle(param_min_x, param_y_c, param_max_x, c_y, c_yellow, selected_c ? 3.0f : 2.0f);
-	al_draw_filled_rectangle(param_min_x, param_y_c, letter_x2, c_y, c_selected);
+	al_draw_rectangle(param_min_x, param_y_c, param_max_x, c_y, color_c, selected_c ? 3.0f : 2.0f);
+	al_draw_filled_rectangle(param_min_x, param_y_c, letter_x2, c_y, color_c);
 
 	al_draw_text(font, c_black_green , (param_min_x + letter_x2) / 2.0f, font_center_y, ALLEGRO_ALIGN_CENTER, "C");
-	al_draw_textf(font, selected_c ? c_selected : c_white, param_between, font_center_y, ALLEGRO_ALIGN_CENTER, "%.1f", player_input->c.value);
+	al_draw_textf(font, selected_c ? c_selected : c_white, param_between, font_center_y, ALLEGRO_ALIGN_CENTER, player_input->c.disabled ? "%.1f (fixo)" : "%.1f", player_input->c.value);
 
 
 	float rect_btn_min_x = SCREEN_WIDTH * 0.85f;
@@ -265,6 +265,11 @@ int verification_mouse_click_buttons(float mouse_x, float mouse_y) {
 	return 0;
 }
 
+void toggle_parameter_selection(PlayerInput* input, const FunctionParams* param, int selection) {
+	if (!param->disabled)
+		input->select_param = input->select_param == selection ? 0 : selection;
+}
+
 void verification_mouse_click_params(ALLEGRO_FONT* font, PlayerInput* player_input, float mouse_x, float mouse_y) {
 	int panel_y = SCREEN_HEIGHT - BOTTOM_PANEL_HEIGHT;
 
@@ -281,19 +286,19 @@ void verification_mouse_click_params(ALLEGRO_FONT* font, PlayerInput* player_inp
 	float a_y2 = param_y_a + param_height;
 	if (mouse_x >= param_min_x && mouse_x <= param_max_x &&
 		mouse_y >= param_y_a && mouse_y <= a_y2) {
-		player_input->select_param = (player_input->select_param == 1) ? 0 : 1;
+		toggle_parameter_selection(player_input, &player_input->a, 1);
 	}
 
 	float b_y2 = param_y_b + param_height;
 	if (mouse_x >= param_min_x && mouse_x <= param_max_x &&
 		mouse_y >= param_y_b && mouse_y <= b_y2) {
-		player_input->select_param = (player_input->select_param == 2) ? 0 : 2;
+		toggle_parameter_selection(player_input, &player_input->b, 2);
 	}
 
 	float c_y2 = param_y_c + param_height;
 	if (mouse_x >= param_min_x && mouse_x <= param_max_x &&
 		mouse_y >= param_y_c && mouse_y <= c_y2) {
-		player_input->select_param = (player_input->select_param == 3) ? 0 : 3;
+		toggle_parameter_selection(player_input, &player_input->c, 3);
 	}
 }
 

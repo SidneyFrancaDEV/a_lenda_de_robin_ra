@@ -23,6 +23,7 @@ typedef struct {
 
 	float max_value;
 	float min_value;
+	bool disabled;
 }FunctionParams;
 
 void param_operation(FunctionParams* param, Button button);

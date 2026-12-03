@@ -21,6 +21,7 @@ void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT
 void render_axes(ALLEGRO_FONT* font);
 FunctionType verification_mouse_click_function_type(float mouse_x, float mouse_y);
 int verification_mouse_click_buttons(float mouse_x, float mouse_y);
+void toggle_parameter_selection(PlayerInput* input, const FunctionParams* param, int selection);
 void verification_mouse_click_params(ALLEGRO_FONT* font, PlayerInput* player_input, float mouse_x, float mouse_y);
 
 #endif

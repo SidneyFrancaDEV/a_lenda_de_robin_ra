@@ -293,41 +293,41 @@ LevelExplanation levels_context[] = {
     {
         "Linear · y = ax + b",
         "Na função linear, a flecha segue em linha reta. A inclinação é a mesma do início ao fim.",
-        "Com a positivo, a flecha sobe. Com a negativo, desce. Com a igual a zero, segue na mesma altura.",
-        "b é a altura de saída. Aumente b e a reta inteira sobe com a mesma inclinação.",
+        "Com A positivo, a flecha sobe. Com A negativo, desce. Com A igual a zero, segue na mesma altura.",
+        "B é a altura de saída. Aqui ela fica fixa. Mude A para ajustar a inclinação da flecha.",
         "",
         true
 	},
 	{
         "Quadrática · y = ax² + bx + c",
         "A função quadrática desenha uma parábola. Ela pode abrir para cima, como um U, ou para baixo, como um arco.",
-        "Com a positivo, a curva abre para cima. Com a negativo, abre para baixo. Quando a fica perto de zero, a curva fica mais aberta.",
-        "Com b positivo, a flecha sai subindo. Com b negativo, sai descendo. Mudar b também move o topo ou o fundo da curva.",
-        "c é a altura inicial. Aumente c para subir a curva inteira sem mudar seu formato.",
+        "Com A positivo, a curva abre para cima. Com A negativo, abre para baixo. Quando A fica perto de zero, a curva fica mais aberta.",
+        "Com B positivo, a flecha sai subindo. Com B negativo, sai descendo. Mudar B também move o topo ou o fundo da curva.",
+        "C é a altura inicial, que fica fixa nesta fase. Use A e B para mudar o desenho da curva.",
         true
 	},
 	{
         "Exponencial · y = a · b^x + c",
-        "Na exponencial, a distância até a altura c muda sempre na mesma proporção. A flecha pode se aproximar dessa altura ou se afastar.",
-        "Com a positivo, a flecha sai acima da altura c. Com a negativo, sai abaixo. Com a igual a zero, segue na altura c.",
-        "Use b positivo. Se for maior que um, a flecha se afasta da altura c. Abaixo de um, se aproxima. Se for igual a um, segue na mesma altura.",
-        "Aumente c para levantar a curva inteira. Preste atenção à altura de saída para passar por baixo das raízes.",
+        "Na exponencial, a distância até a altura C muda sempre na mesma proporção. A flecha pode se aproximar dessa altura ou se afastar.",
+        "A diz a que distância de C a flecha sai. Se A for positivo, sai acima de C. Se for negativo, sai abaixo.",
+        "Use B positivo. Se for maior que um, a flecha se afasta da altura C. Abaixo de um, se aproxima. Se for igual a um, segue na mesma altura.",
+        "C fica fixo nesta fase. Ajuste A para mudar a altura de saída e B para mudar como a flecha sobe ou desce.",
         true
     },
     {
         "Logarítmica · y = a · ln(bx + 1) + c",
-        "Com b positivo, a curva logarítmica começa mais inclinada e vai ficando mais plana conforme a flecha avança.",
-        "Com b positivo, a flecha sobe se a for positivo e desce se a for negativo.",
-        "Com b positivo, aumentar b deixa a saída mais inclinada. Ao diminuir b, o voo começa mais suave.",
-        "c é a altura inicial. Aumente c para começar mais alto, mantendo o formato da curva.",
+        "Com B positivo, a curva logarítmica começa mais inclinada e vai ficando mais plana conforme a flecha avança.",
+        "Com B positivo, a flecha sobe se A for positivo e desce se A for negativo.",
+        "Com B positivo, aumentar B deixa a saída mais inclinada. Ao diminuir B, o voo começa mais suave.",
+        "C é a altura inicial e fica fixa nesta fase. Use A e B para ajustar a subida ou descida.",
         true
     },
     {
         "Senoidal · y = a · sen(bx) + c",
         "Na senoidal, a flecha sobe e desce em um padrão que se repete. Use esse movimento para desviar dos troncos.",
-        "Com a perto de zero, a flecha sobe e desce menos. Trocar o sinal de a inverte a onda.",
-        "Com b positivo, aumente b para a flecha subir e descer mais vezes no mesmo trecho. Trocar o sinal de b inverte a onda.",
-        "c é a altura de saída. Também é a altura que fica no meio das subidas e descidas da onda.",
+        "Com A perto de zero, a flecha sobe e desce menos. Trocar o sinal de A inverte a onda.",
+        "Com B positivo, aumente B para a flecha subir e descer mais vezes no mesmo trecho. Trocar o sinal de B inverte a onda.",
+        "C é a altura de saída e o meio da onda. Ela fica fixa nesta fase.",
         true
 	}
 };

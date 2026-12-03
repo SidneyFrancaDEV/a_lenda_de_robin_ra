@@ -33,6 +33,27 @@ static void shoot(Arrow* arrow, const PlayerInput* input, ShotResult* shot_resul
     *shot_result = SHOT_IN_FLIGHT;
 }
 
+static void select_function(PlayerInput* input, const LevelDefinition* level, FunctionType type) {
+    if (input->function_type == type)
+        return;
+
+    input->function_type = type;
+    input->b.disabled = type == FUNC_LINEAR;
+    input->c.disabled = type != FUNC_NONE;
+    input->select_param = 0;
+
+    if (type == FUNC_LINEAR) {
+        input->b.value = level->start_y;
+    } else if (type == FUNC_EXPONENTIAL) {
+        input->a.value = level->function_type == FUNC_NONE ? 0.1f : level->initial_a;
+        input->c.value = level->start_y - input->a.value;
+        if (input->b.value <= 0.0f)
+            input->b.value = level->initial_b;
+    } else if (type != FUNC_NONE) {
+        input->c.value = level->start_y;
+    }
+}
+
 static void playing_process_events(ALLEGRO_EVENT* event, GameContext* ctx, const LevelDefinition* level, Arrow* arrow, ShotResult* shot_result, PlayerInput* player_input, ALLEGRO_FONT* font, bool* already_state) {
     if (!(*already_state)) {
         if (event->type == ALLEGRO_EVENT_KEY_DOWN && event->keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
@@ -62,16 +83,16 @@ static void playing_process_events(ALLEGRO_EVENT* event, GameContext* ctx, const
             case ALLEGRO_KEY_4:
             case ALLEGRO_KEY_5:
                 if (level->function_type == FUNC_NONE)
-                    player_input->function_type = (FunctionType)(FUNC_LINEAR + event->keyboard.keycode - ALLEGRO_KEY_1);
+                    select_function(player_input, level, (FunctionType)(FUNC_LINEAR + event->keyboard.keycode - ALLEGRO_KEY_1));
                 break;
             case ALLEGRO_KEY_A:
-                player_input->select_param = (player_input->select_param == 1) ? 0 : 1;
+                toggle_parameter_selection(player_input, &player_input->a, 1);
                 break;
             case ALLEGRO_KEY_B:
-                player_input->select_param = (player_input->select_param == 2) ? 0 : 2;
+                toggle_parameter_selection(player_input, &player_input->b, 2);
                 break;
             case ALLEGRO_KEY_C:
-                player_input->select_param = (player_input->select_param == 3) ? 0 : 3;
+                toggle_parameter_selection(player_input, &player_input->c, 3);
                 break;
             case ALLEGRO_KEY_SPACE:
                 shoot(arrow, player_input, shot_result);
@@ -86,7 +107,7 @@ static void playing_process_events(ALLEGRO_EVENT* event, GameContext* ctx, const
             if (level->function_type == FUNC_NONE) {
                 FunctionType selected = verification_mouse_click_function_type(mouse_x, mouse_y);
                 if (selected != FUNC_NONE)
-                    player_input->function_type = selected;
+                    select_function(player_input, level, selected);
             }
 
             verification_mouse_click_params(font, player_input, mouse_x, mouse_y);
@@ -95,13 +116,17 @@ static void playing_process_events(ALLEGRO_EVENT* event, GameContext* ctx, const
             switch (button) {
             case 1:
             case 2: {
+                FunctionParams* params[] = { NULL, &player_input->a, &player_input->b, &player_input->c };
+                FunctionParams* param = params[player_input->select_param];
+                if (param == NULL || param->disabled)
+                    break;
+
                 float step_in_tenths = (button == 1) ? 1.0f : -1.0f;
-                if (player_input->select_param == 1)
-                    player_input->a.value = roundf(player_input->a.value * 10.0f + step_in_tenths) / 10.0f;
-                if (player_input->select_param == 2)
-                    player_input->b.value = roundf(player_input->b.value * 10.0f + step_in_tenths) / 10.0f;
-                if (player_input->select_param == 3)
-                    player_input->c.value = roundf(player_input->c.value * 10.0f + step_in_tenths) / 10.0f;
+                float next_value = roundf(param->value * 10.0f + step_in_tenths) / 10.0f;
+                if (player_input->function_type == FUNC_EXPONENTIAL && param == &player_input->b && next_value <= 0.0f)
+                    break;
+
+                param->value = next_value;
                 break;
             }
             case 3:
@@ -254,12 +279,13 @@ static void start_level(const LevelDefinition* level, LevelState* state, PlayerI
     //sempre zeramos o trail count;
     trail_counter = 0;
 
-    FunctionParams a = { level->initial_a, false, 10, -1 };
-    FunctionParams b = { level->initial_b, false, 10, -1 };
-    FunctionParams c = { level->initial_c, false, 10, -1 };
-    PlayerInput initial_input = { level->function_type, a, b, c, 0 };
+    FunctionParams a = { level->initial_a, false, 10, -1, false };
+    FunctionParams b = { level->initial_b, false, 10, -1, false };
+    FunctionParams c = { level->initial_c, false, 10, -1, false };
+    PlayerInput initial_input = { FUNC_NONE, a, b, c, 0 };
 
     *input = initial_input;
+    select_function(input, level, level->function_type);
     state->current_lives = LIVES;
     arrow->pos_x = 0.0f;
     arrow->pos_y = 0.0f;
