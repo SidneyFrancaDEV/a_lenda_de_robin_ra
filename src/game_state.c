@@ -305,7 +305,7 @@ void game_over_process_events(ALLEGRO_EVENT* event, GameContext* ctx, LevelState
     }
 }
 
-void game_win_process_events(ALLEGRO_EVENT* event, GameContext* ctx, LevelState* lvl, int* selected_option) {
+void game_win_process_events(ALLEGRO_EVENT* event, GameContext* ctx, LevelState* lvl, ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int* selected_option, float mouse_x, float mouse_y) {
     if (event->type == ALLEGRO_EVENT_KEY_DOWN) {
         if (event->keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
             ctx->current_state = STATE_MENU;
@@ -317,7 +317,6 @@ void game_win_process_events(ALLEGRO_EVENT* event, GameContext* ctx, LevelState*
                 ctx->current_state = STATE_SELECTION;
             else if (*selected_option == 2)
                 ctx->current_state = STATE_MENU;
-
         }
         else if (event->keyboard.keycode == ALLEGRO_KEY_UP) {
             if (*selected_option == 1)
@@ -332,13 +331,53 @@ void game_win_process_events(ALLEGRO_EVENT* event, GameContext* ctx, LevelState*
                 *selected_option += 1;
         }
     }
+    if (event->type == ALLEGRO_EVENT_MOUSE_AXES || event->type == ALLEGRO_EVENT_MOUSE_BUTTON_DOWN) {
+        mouse_x = event->mouse.x;
+        mouse_y = event->mouse.y;
+
+        float position_x = SCREEN_WIDTH / 2.0f;
+        float text_selection = SCREEN_HEIGHT / 2.0f + 10.0f;
+        float text_menu = SCREEN_HEIGHT / 2.0f + 40.0f;
+
+        float regular_text_height = al_get_font_line_height(font_regular);
+        float bold_text_height = al_get_font_line_height(font_bold);
+
+        float width_selection_regular = al_get_text_width(font_regular, "Escolher fase");
+        float width_selection_bold = al_get_text_width(font_bold, "> Escolher fase <");
+
+        float width_menu_regular = al_get_text_width(font_regular, "Menu");
+        float width_menu_bold = al_get_text_width(font_bold, "> Menu <");
+
+        bool selection_mouse_position = (mouse_x >= position_x - width_selection_regular / 2.0f && mouse_x <= position_x + width_selection_regular / 2.0f &&
+            mouse_y >= text_selection && mouse_y <= text_selection + regular_text_height);
+        bool selection_mouse_clicked = (mouse_x >= position_x - width_selection_bold / 2.0f && mouse_x <= position_x + width_selection_bold / 2.0f &&
+            mouse_y >= text_selection && mouse_y <= text_selection + bold_text_height);
+
+        bool menu_mouse_position = (mouse_x >= position_x - width_menu_regular / 2.0f && mouse_x <= position_x + width_menu_regular / 2.0f &&
+            mouse_y >= text_menu && mouse_y <= text_menu + regular_text_height);
+        bool menu_mouse_clicked = (mouse_x >= position_x - width_menu_bold / 2.0f && mouse_x <= position_x + width_menu_bold / 2.0f &&
+            mouse_y >= text_menu && mouse_y <= text_menu + bold_text_height);
+
+        bool clicked = (event->type == ALLEGRO_EVENT_MOUSE_BUTTON_DOWN && event->mouse.button == 1);
+
+        if (selection_mouse_position) {
+            *selected_option = 1;
+            if (clicked && selection_mouse_clicked) {
+                ctx->current_state = STATE_SELECTION;
+            }
+        }
+        else if (menu_mouse_position) {
+            *selected_option = 2;
+            if (clicked && menu_mouse_clicked) {
+                ctx->current_state = STATE_MENU;
+            }
+        }
+    }
 }
 
-void menu_render( ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int select_option) {
-
-    ALLEGRO_COLOR c_white = al_map_rgb(255, 255, 255);
+void menu_render(ALLEGRO_BITMAP* background, ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int select_option) {
+    ALLEGRO_COLOR c_white = al_map_rgb(194, 214, 146);
     ALLEGRO_COLOR selected = al_map_rgb(235, 195, 55);
-
     ALLEGRO_COLOR color_start = (select_option == 1) ? selected : c_white;
     ALLEGRO_COLOR color_tutorial = (select_option == 2) ? selected : c_white;
     ALLEGRO_COLOR color_exit = (select_option == 3) ? selected : c_white;
@@ -348,11 +387,17 @@ void menu_render( ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int selec
     const char* text_exit = (select_option == 3) ? "> Sair <" : "Sair";
 
     al_clear_to_color(al_map_rgb(20, 20, 30));
-    al_draw_text(font_bold, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, SCREEN_HEIGHT * 0.20, ALLEGRO_ALIGN_CENTER, "A LENDA DE ROBIN RÃ");
+
+    if (background != NULL) {
+        float bg_w = (float)al_get_bitmap_width(background);
+        float bg_h = (float)al_get_bitmap_height(background);
+        al_draw_scaled_bitmap(background, 0, 0, bg_w, bg_h,0, 0, (float)SCREEN_WIDTH, (float)SCREEN_HEIGHT, 0);
+    }
+
     al_draw_text(font_regular, color_start, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 10, ALLEGRO_ALIGN_CENTER, text_init);
     al_draw_text(font_regular, color_tutorial, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 40, ALLEGRO_ALIGN_CENTER, text_selection);
     al_draw_text(font_regular, color_exit, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 70, ALLEGRO_ALIGN_CENTER, text_exit);
-    al_draw_text(font_bold, c_white, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 1.2 , ALLEGRO_ALIGN_CENTER, "© DELTA_OPS 2026");
+    al_draw_text(font_bold, c_white, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 1.2, ALLEGRO_ALIGN_CENTER, "© DELTA_OPS 2026");
 }
 
 void tutorial_render(ALLEGRO_BITMAP* background) {
@@ -468,21 +513,27 @@ void level_complete_render(ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, 
     al_draw_text(font_regular, color_menu, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 70, ALLEGRO_ALIGN_CENTER, text_menu);
 }
 
-void game_win_render(ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int select_option, int score) {
-
-    //pensando em colocar um background
-
-    ALLEGRO_COLOR c_white = al_map_rgb(255, 255, 255);
+void game_win_render(ALLEGRO_BITMAP* background, ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int select_option, int score) {
+    ALLEGRO_COLOR c_white = al_map_rgb(194, 214, 146);
     ALLEGRO_COLOR selected = al_map_rgb(235, 195, 55);
-
     ALLEGRO_COLOR color_selection = (select_option == 1) ? selected : c_white;
     ALLEGRO_COLOR color_menu = (select_option == 2) ? selected : c_white;
 
     al_clear_to_color(al_map_rgb(20, 20, 30));
-    al_draw_text(font_bold, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, SCREEN_HEIGHT * 0.20, ALLEGRO_ALIGN_CENTER, "Princesa resgatada!");
-    al_draw_textf(font_bold, selected, SCREEN_WIDTH / 2, SCREEN_HEIGHT * 0.30, ALLEGRO_ALIGN_CENTER, "Alvos acertados: %d", score);
-    al_draw_text(font_regular, color_selection, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 10, ALLEGRO_ALIGN_CENTER, "Escolher fase");
-    al_draw_text(font_regular, color_menu, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 40, ALLEGRO_ALIGN_CENTER, "Menu");
+
+    if (background != NULL) {
+        float bg_w = (float)al_get_bitmap_width(background);
+        float bg_h = (float)al_get_bitmap_height(background);
+        al_draw_scaled_bitmap(background, 0, 0, bg_w, bg_h, 0, 0, (float)SCREEN_WIDTH, (float)SCREEN_HEIGHT, 0);
+    }
+
+    const char* text_selection = (select_option == 1) ? "> Escolher fase <" : "Escolher fase";
+    const char* text_menu = (select_option == 2) ? "> Menu <" : "Menu";
+
+    al_draw_text(font_bold, selected, SCREEN_WIDTH / 2, SCREEN_HEIGHT * 0.20, ALLEGRO_ALIGN_CENTER, "Princesa resgatada!");
+    al_draw_textf(font_regular, c_white, SCREEN_WIDTH / 2, SCREEN_HEIGHT * 0.25, ALLEGRO_ALIGN_CENTER, "Sua pontuação : %d", score);
+    al_draw_text(font_regular, color_selection, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 10, ALLEGRO_ALIGN_CENTER, text_selection);
+    al_draw_text(font_regular, color_menu, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 40, ALLEGRO_ALIGN_CENTER, text_menu);
 }
 
 LevelContext verificate_click(float mouse_x, float mouse_y, int player_score) {

@@ -186,8 +186,14 @@ static void playing_update(GameContext* ctx, LevelState* state,LevelDefinition* 
             player->already_attack = false;
 
             if (*shot_result == SHOT_HIT_TARGET) {
-                state->current_score++;
-                ctx->current_state = STATE_LEVEL_COMPLETE;
+                if (level->title == "CÂMARA DO TRONO - ATO III") {
+                    ctx->current_state = STATE_GAME_WIN;
+                    state->current_score++;
+                }
+                else {
+                    state->current_score++;
+                    ctx->current_state = STATE_LEVEL_COMPLETE;
+                }
             }
             else {
                 state->current_lives--;
@@ -197,7 +203,7 @@ static void playing_update(GameContext* ctx, LevelState* state,LevelDefinition* 
     }
 }
 
-static void playing_render(ALLEGRO_FONT* font, ALLEGRO_FONT* tittle, ALLEGRO_FONT* instructions_font, const LevelDefinition* level, PlayerSprite player, Arrow arrow, ShotResult shot_result, PlayerInput* input, LevelState state, bool already_level, ALLEGRO_BITMAP* arrow_sprites, ALLEGRO_BITMAP* princesa_sprite) {
+static void playing_render(ALLEGRO_FONT* font, ALLEGRO_FONT* tittle, ALLEGRO_FONT* instructions_font, const LevelDefinition* level, PlayerSprite player, Arrow arrow, ShotResult shot_result, PlayerInput* input, LevelState state, bool already_level, ALLEGRO_BITMAP* arrow_sprites, ALLEGRO_BITMAP* princesa_sprite, ALLEGRO_BITMAP* background_hud) {
     if (!already_level) {
         draw_explanation(instructions_font != NULL ? instructions_font : font, &levels_context[level->function_type]);
         return;
@@ -272,7 +278,7 @@ static void playing_render(ALLEGRO_FONT* font, ALLEGRO_FONT* tittle, ALLEGRO_FON
     else if (arrow.is_flying && arrow.pos_x == 0.0f)
         al_draw_text(font, c_white, SCREEN_WIDTH / 2, TOP_PANEL_HEIGHT + 28, ALLEGRO_ALIGN_CENTER, "Preparando disparo...");
 
-    render_hud(level->title, input, font, tittle, state, input->function_type, level->function_type, arrow_sprites);
+    render_hud(level->title, input, font, tittle, state, input->function_type, level->function_type, arrow_sprites, background_hud);
 }
 
 static void start_level(const LevelDefinition* level, LevelState* state, PlayerInput* input, Arrow* arrow, PlayerSprite* player, float* sprite_timer, ShotResult* shot_result) {
@@ -322,8 +328,13 @@ int main(void) {
     ALLEGRO_FONT* font_menu = al_load_ttf_font("assets/fonts/PressStart2P-Regular.ttf", 12, 0);
     ALLEGRO_FONT* font_regular = al_load_ttf_font("assets/fonts/Silkscreen-Regular.ttf", 12, 0);
     ALLEGRO_FONT* font_bold = al_load_ttf_font("assets/fonts/Silkscreen-Bold.ttf", 12, 0);
+    ALLEGRO_FONT* font_bold_16 = al_load_ttf_font("assets/fonts/Silkscreen-Bold.ttf", 16, 0);
     ALLEGRO_FONT* instructions_font = al_load_ttf_font("assets/fonts/PixelifySans-Regular.ttf", 22, 0);
 
+    //LOAD DOS BACKGROUDS
+    ALLEGRO_BITMAP* background_menu = al_load_bitmap("assets/backgrounds/capa-robin-ra.png");
+    ALLEGRO_BITMAP* background_hud = al_load_bitmap("assets/backgrounds/hud.jpg");
+    ALLEGRO_BITMAP* background_game_win = al_load_bitmap("assets/backgrounds/vitoria-robin-ra.png");
 
     //LOAD DOS BACKGROUNDS DOS LEVELS
     ALLEGRO_BITMAP* background_tutorial = al_load_bitmap("assets/backgrounds/tutorial.png");
@@ -399,7 +410,7 @@ int main(void) {
         GameState previous_state = game_context.current_state;
         switch (previous_state) {
         case STATE_MENU:
-            menu_process_events(&event, &game_context, font_bold, font_bold, &selected_option_menu, mouse_position_x, mouse_position_y);
+            menu_process_events(&event, &game_context, font_bold, font_bold_16, &selected_option_menu, mouse_position_x, mouse_position_y);
             break;
         case STATE_TUTORIAL:
             tutorial_process_events(&event, &game_context);
@@ -419,7 +430,7 @@ int main(void) {
             }
             break;
         case STATE_GAME_WIN:
-            game_win_process_events(&event, &game_context, &level_state, &selected_game_win_menu);
+            game_win_process_events(&event, &game_context, &level_state,font_bold_16, font_bold_16, &selected_game_win_menu, mouse_position_x, mouse_position_y);
             break;
         case STATE_PLAYING:
             playing_process_events(&event, &game_context, &levels[current_level], &arrow, &shot_result, &player_input, font_regular, &already_state_levels);
@@ -460,7 +471,7 @@ int main(void) {
 
             switch (game_context.current_state) {
             case STATE_MENU:
-                menu_render(font_bold, font_menu, selected_option_menu);
+                menu_render(background_menu, font_bold_16, font_menu, selected_option_menu);
                 break;
             case STATE_TUTORIAL:
                 tutorial_render(background_tutorial);
@@ -469,14 +480,13 @@ int main(void) {
                 select_level_render(font_menu, game_context, mouse_position_x, mouse_position_y);
                 break;
             case STATE_PLAYING:
-                playing_render(font_regular, font_bold, instructions_font, &levels[current_level], robin_ra, arrow, shot_result, &player_input, level_state, already_state_levels, arrow_sprites, princesa_sprite);
+                playing_render(font_regular, font_bold, instructions_font, &levels[current_level], robin_ra, arrow, shot_result, &player_input, level_state, already_state_levels, arrow_sprites, princesa_sprite, background_hud);
                 break;
             case STATE_LEVEL_COMPLETE:
-                //ajustar aqui
                 level_complete_render(font_bold, font_menu, selected_level_complete_menu);
                 break;
             case STATE_GAME_WIN:
-                game_win_render(font_bold, font_menu, selected_game_win_menu, level_state.current_score);
+                game_win_render(background_game_win, font_bold, font_bold_16, selected_game_win_menu, game_context.score);
                 break;
             case STATE_GAME_OVER:
                 game_over_render(font_bold, font_menu, selected_game_over_menu);

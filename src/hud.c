@@ -7,10 +7,10 @@
 #include <allegro5/allegro_primitives.h>
 #include <allegro5/allegro_font.h>
 
-void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT* font, ALLEGRO_FONT* tittle, LevelState state, FunctionType function_type, FunctionType required_function, ALLEGRO_BITMAP* arrow_sprites) {
+void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT* font, ALLEGRO_FONT* tittle, LevelState state, FunctionType function_type, FunctionType required_function, ALLEGRO_BITMAP* arrow_sprites, ALLEGRO_BITMAP* background) {
 
-	ALLEGRO_COLOR c_black_green = al_map_rgb(20, 38, 26);
-	ALLEGRO_COLOR c_green = al_map_rgb(45, 86, 59);
+	ALLEGRO_COLOR c_black_green = al_map_rgb(45, 65, 58);
+	ALLEGRO_COLOR c_green = al_map_rgb(36, 62, 48);
 	ALLEGRO_COLOR c_yellow = al_map_rgb(235, 195, 55);
 	ALLEGRO_COLOR c_white = al_map_rgb(255, 255, 255);
 	ALLEGRO_COLOR c_selected = al_map_rgb(235, 195, 55);
@@ -18,9 +18,10 @@ void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT
 
 	// TOP_PANEL
 
-	float top_font_y = (TOP_PANEL_HEIGHT / 2.0f) -al_get_font_line_height(font) / 2.0f;
+	float top_font_y = (TOP_PANEL_HEIGHT / 2.0f) - al_get_font_line_height(font) / 2.0f;
+
 	al_draw_filled_rectangle(0, 0, SCREEN_WIDTH, TOP_PANEL_HEIGHT, c_black_green);
-	al_draw_line(0, TOP_PANEL_HEIGHT,SCREEN_WIDTH, TOP_PANEL_HEIGHT,c_yellow, 3.0f);
+	al_draw_line(0, TOP_PANEL_HEIGHT, SCREEN_WIDTH, TOP_PANEL_HEIGHT, c_yellow, 3.0f);
 
 	// PAINEL DE DISPAROS
 	float shots_x1 = SCREEN_WIDTH * 0.035f;
@@ -30,25 +31,32 @@ void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT
 
 	al_draw_filled_rectangle(shots_x1, y1, shots_x2, y2, c_green);
 	al_draw_rectangle(shots_x1, y1, shots_x2, y2, c_yellow, 1);
-	al_draw_textf(font, c_white,(shots_x1 + shots_x2) / 2.0f, top_font_y,ALLEGRO_ALIGN_CENTER, "Disparos: %d", state.current_lives);
+	al_draw_textf(font, c_white, (shots_x1 + shots_x2) / 2.0f, top_font_y, ALLEGRO_ALIGN_CENTER, "Disparos: %d", state.current_lives);
 
 	// TITULO DA FASE
 	al_draw_textf(tittle, c_yellow, SCREEN_WIDTH / 2.0f, top_font_y, ALLEGRO_ALIGN_CENTER, "%s", title_level);
 
-	//PONTUACAO
+	// PONTUACAO
 	float score_x1 = SCREEN_WIDTH * 0.82f;
 	float score_x2 = SCREEN_WIDTH * 0.965f;
 
 	al_draw_filled_rectangle(score_x1, y1, score_x2, y2, c_green);
 	al_draw_rectangle(score_x1, y1, score_x2, y2, c_yellow, 1);
-	al_draw_textf(font, c_white,(score_x1 + score_x2) / 2.0f, top_font_y,ALLEGRO_ALIGN_CENTER, "Pontuação: %d", state.current_score);
+	al_draw_textf(font, c_white, (score_x1 + score_x2) / 2.0f, top_font_y, ALLEGRO_ALIGN_CENTER, "Pontuação: %d", state.current_score);
 
 
 	int panel_y = SCREEN_HEIGHT - BOTTOM_PANEL_HEIGHT;
 	float params_and_text_functions_x = SCREEN_WIDTH / 1.6;
 
-	al_draw_filled_rectangle(0, panel_y, SCREEN_WIDTH, SCREEN_HEIGHT, c_black_green);
-	al_draw_line(0, panel_y, SCREEN_WIDTH, panel_y, c_yellow, 3.0f);
+	if (background != NULL) {
+		float bg_w = (float)al_get_bitmap_width(background);
+		float bg_h = (float)al_get_bitmap_height(background);
+		al_draw_scaled_bitmap(background,0.0f, 0.0f, bg_w, bg_h,0.0f, (float)panel_y, (float)SCREEN_WIDTH, (float)BOTTOM_PANEL_HEIGHT,0);
+	}
+	else {
+		al_draw_filled_rectangle(0, panel_y, SCREEN_WIDTH, SCREEN_HEIGHT, c_black_green);
+		al_draw_line(0, panel_y, SCREEN_WIDTH, panel_y, c_yellow, 3.0f);
+	}
 
 	float param_min_x = SCREEN_WIDTH * 0.62f;
 	float param_max_x = SCREEN_WIDTH * 0.82f;
@@ -59,7 +67,7 @@ void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT
 	{
 	case FUNC_NONE:
 		al_draw_textf(font, c_white, param_between, panel_y + (SCREEN_HEIGHT * 0.015), ALLEGRO_ALIGN_CENTER, "Escolha uma função");
-			break;
+		break;
 	case FUNC_LINEAR:
 		al_draw_textf(font, c_selected, param_between, panel_y + (SCREEN_HEIGHT * 0.015), ALLEGRO_ALIGN_CENTER, "f(x) = ax + b");
 		break;
@@ -76,10 +84,11 @@ void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT
 		al_draw_textf(font, c_selected, param_between, panel_y + (SCREEN_HEIGHT * 0.015), ALLEGRO_ALIGN_CENTER, "f(x) = a · sen(bx) + c");
 		break;
 	}
-	
+
 	ALLEGRO_COLOR color_a = player_input->a.disabled ? c_disabled : c_yellow;
 	ALLEGRO_COLOR color_b = player_input->b.disabled ? c_disabled : c_yellow;
 	ALLEGRO_COLOR color_c = player_input->c.disabled ? c_disabled : c_yellow;
+
 
 	// PARAMETROS DA FUNCAO
 
@@ -133,7 +142,6 @@ void render_hud(const char* title_level, PlayerInput* player_input, ALLEGRO_FONT
 
 	al_draw_text(font, c_black_green , (param_min_x + letter_x2) / 2.0f, font_center_y, ALLEGRO_ALIGN_CENTER, "C");
 	al_draw_textf(font, selected_c ? c_selected : c_white, param_between, font_center_y, ALLEGRO_ALIGN_CENTER, player_input->c.disabled ? "%.1f (fixo)" : "%.1f", player_input->c.value);
-
 
 	float rect_btn_min_x = SCREEN_WIDTH * 0.85f;
 	float rect_btn_max_x = SCREEN_WIDTH * 0.95f;
