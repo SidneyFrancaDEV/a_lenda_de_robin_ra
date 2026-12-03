@@ -332,7 +332,7 @@ int main(void) {
     ALLEGRO_FONT* instructions_font = al_load_ttf_font("assets/fonts/PixelifySans-Regular.ttf", 22, 0);
 
     //LOAD DOS BACKGROUDS
-    ALLEGRO_BITMAP* background_menu = al_load_bitmap("assets/backgrounds/capa-robin-ra.jpg");
+    ALLEGRO_BITMAP* background_menu = al_load_bitmap("assets/backgrounds/capa-robin-ra.png");
     ALLEGRO_BITMAP* background_hud = al_load_bitmap("assets/backgrounds/hud.jpg");
     ALLEGRO_BITMAP* background_game_win = al_load_bitmap("assets/backgrounds/vitoria-robin-ra.jpg");
 
