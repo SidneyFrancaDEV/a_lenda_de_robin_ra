@@ -332,20 +332,20 @@ int main(void) {
     ALLEGRO_FONT* instructions_font = al_load_ttf_font("assets/fonts/PixelifySans-Regular.ttf", 22, 0);
 
     //LOAD DOS BACKGROUDS
-    ALLEGRO_BITMAP* background_menu = al_load_bitmap("assets/backgrounds/capa-robin-ra.png");
+    ALLEGRO_BITMAP* background_menu = al_load_bitmap("assets/backgrounds/capa-robin-ra.jpg");
     ALLEGRO_BITMAP* background_hud = al_load_bitmap("assets/backgrounds/hud.jpg");
-    ALLEGRO_BITMAP* background_game_win = al_load_bitmap("assets/backgrounds/vitoria-robin-ra.png");
+    ALLEGRO_BITMAP* background_game_win = al_load_bitmap("assets/backgrounds/vitoria-robin-ra.jpg");
 
     //LOAD DOS BACKGROUNDS DOS LEVELS
-    ALLEGRO_BITMAP* background_tutorial = al_load_bitmap("assets/backgrounds/tutorial.png");
-    levels[0].backgroud = al_load_bitmap("assets/backgrounds/level_1.png");
-    levels[1].backgroud = al_load_bitmap("assets/backgrounds/level_2.png");
-    levels[2].backgroud = al_load_bitmap("assets/backgrounds/level_3.png");
-    levels[3].backgroud = al_load_bitmap("assets/backgrounds/level_4.png");
-    levels[4].backgroud = al_load_bitmap("assets/backgrounds/level_5.png");
-    levels[5].backgroud = al_load_bitmap("assets/backgrounds/level_6.png");
-    levels[6].backgroud = al_load_bitmap("assets/backgrounds/level_7.png");
-    levels[7].backgroud = al_load_bitmap("assets/backgrounds/level_8.png");
+    ALLEGRO_BITMAP* background_tutorial = al_load_bitmap("assets/backgrounds/tutorial.jpg");
+    levels[0].backgroud = al_load_bitmap("assets/backgrounds/level_1.jpg");
+    levels[1].backgroud = al_load_bitmap("assets/backgrounds/level_2.jpg");
+    levels[2].backgroud = al_load_bitmap("assets/backgrounds/level_3.jpg");
+    levels[3].backgroud = al_load_bitmap("assets/backgrounds/level_4.jpg");
+    levels[4].backgroud = al_load_bitmap("assets/backgrounds/level_5.jpg");
+    levels[5].backgroud = al_load_bitmap("assets/backgrounds/level_6.jpg");
+    levels[6].backgroud = al_load_bitmap("assets/backgrounds/level_7.jpg");
+    levels[7].backgroud = al_load_bitmap("assets/backgrounds/level_8.jpg");
 
     //LOAD DOS SPRITES
     ALLEGRO_BITMAP* arrow_sprites = al_load_bitmap("assets/sprites/flechas.png");
@@ -370,7 +370,7 @@ int main(void) {
 
     PlayerSprite robin_ra = { robin_sprite, WORLD_BASE_X - 72.0f, WORLD_BASE_Y - 64.0f, 64.0f, 64.0f, false, 0, DEFAULT };
 
-    GameContext game_context = { STATE_MENU, 7, true };
+    GameContext game_context = { STATE_MENU, 0, true };
     int current_level = 0;
     LevelState level_state = { LIVES, 0 };
     PlayerInput player_input = { 0 };
@@ -502,6 +502,9 @@ int main(void) {
     for (int i = 0; i < levels_count; i++) {
         al_destroy_bitmap(levels[i].backgroud);
     }
+    al_destroy_bitmap(background_game_win);
+    al_destroy_bitmap(background_hud);
+    al_destroy_bitmap(background_menu);
     al_destroy_bitmap(background_tutorial);
     al_destroy_bitmap(arrow_sprites);
     al_destroy_bitmap(robin_sprite);

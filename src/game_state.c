@@ -26,10 +26,16 @@ void level_complete_process_events(ALLEGRO_EVENT* event, GameContext* ctx, ALLEG
                 else
                     ctx->current_state = STATE_GAME_WIN;
             }
-            else if (*selected_option == 2)
+            else if (*selected_option == 2) {
                 ctx->current_state = STATE_SELECTION;
-            else if (*selected_option == 3)
+                (*current_level)++;
+                ctx->score++;
+            }
+            else if (*selected_option == 3) {
                 ctx->current_state = STATE_MENU;
+                (*current_level)++;
+                ctx->score++;
+            }
         }
         else if (event->keyboard.keycode == ALLEGRO_KEY_UP) {
             if (*selected_option == 1)
@@ -76,7 +82,7 @@ void level_complete_process_events(ALLEGRO_EVENT* event, GameContext* ctx, ALLEG
             mouse_y >= text_selection && mouse_y <= text_selection + text_height_bold);
 
         bool menu_mouse_position = (mouse_x >= position_x - width_menu_regular / 2.0f && mouse_x <= position_x + width_menu_regular / 2.0f &&
-            mouse_y >= text_menu && mouse_y <= text_menu + width_menu_regular);
+            mouse_y >= text_menu && mouse_y <= text_menu + text_height_regular);
         bool menu_mouse_clicked = (mouse_x >= position_x - width_menu_bold / 2.0f && mouse_x <= position_x + width_menu_bold / 2.0f &&
             mouse_y >= text_menu && mouse_y <= text_menu + text_height_bold);
 
@@ -97,14 +103,17 @@ void level_complete_process_events(ALLEGRO_EVENT* event, GameContext* ctx, ALLEG
         else if (selection_mouse_position) {
             *selected_option = 2;
             if (clicked && selection_mouse_clicked) {
+                (*current_level)++;
+                ctx->score++;
                 ctx->current_state = STATE_SELECTION;
             }
         }
         else if (menu_mouse_position) {
             *selected_option = 3;
-            if (clicked && clicked) {
+            if (clicked && menu_mouse_clicked) {
+                (*current_level)++;
+                ctx->score++;
                 ctx->current_state = STATE_MENU;
-                ctx->is_running = false;
             }
         }
     }
