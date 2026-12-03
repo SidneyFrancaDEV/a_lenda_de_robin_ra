@@ -10,7 +10,7 @@ void verification_game_state(GameContext* ctx, LevelState* lvl) {
         ctx->current_state = STATE_GAME_OVER;
 }
 
-void level_complete_process_events(ALLEGRO_EVENT* event, GameContext* ctx, ALLEGRO_FONT* font, int* current_level, int* selected_option, float mouse_x, float mouse_y) {
+void level_complete_process_events(ALLEGRO_EVENT* event, GameContext* ctx, ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int* current_level, int* selected_option, float mouse_x, float mouse_y) {
     if (event->type == ALLEGRO_EVENT_KEY_DOWN) {
         if (event->keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
             ctx->is_running = false;
@@ -53,22 +53,38 @@ void level_complete_process_events(ALLEGRO_EVENT* event, GameContext* ctx, ALLEG
         float text_selection = SCREEN_HEIGHT / 2.0f + 40.0f;
         float text_menu = SCREEN_HEIGHT / 2.0f + 70.0f;
 
+        float text_height_regular = al_get_font_line_height(font_regular);
+        float text_height_bold = al_get_font_line_height(font_bold);
 
-        float width_next_level = al_get_text_width(font, "Proximo Nivel");
-        float height_next_level = al_get_font_line_height(font);
+        float width_next_level_regular = al_get_text_width(font_regular, "Proximo Nivel");
+        float width_next_level_bold = al_get_text_width(font_bold, "> Proximo Nivel <");
 
-        float width_selection = al_get_text_width(font, "Seleção");
-        float height_selection = al_get_font_line_height(font);
+        float width_selection_regular = al_get_text_width(font_regular, "Seleção");
+        float width_selection_bold = al_get_text_width(font_bold, "> Seleção <");
 
-        float width_menu = al_get_text_width(font, "Menu");
-        float height_menu = al_get_font_line_height(font);
+        float width_menu_regular = al_get_text_width(font_regular, "Menu");
+        float width_menu_bold = al_get_text_width(font_bold, "> Menu <");
+
+        bool next_level_mouse_position = (mouse_x >= position_x - width_next_level_regular / 2.0f && mouse_x <= position_x + width_next_level_regular / 2.0f &&
+            mouse_y >= text_next_level && mouse_y <= text_next_level + text_height_regular);
+        bool next_level_mouse_clicked = (mouse_x >= position_x - width_next_level_bold / 2.0f && mouse_x <= position_x + width_next_level_bold / 2.0f &&
+            mouse_y >= text_next_level && mouse_y <= text_next_level + text_height_bold);
+
+        bool selection_mouse_position = (mouse_x >= position_x - width_selection_regular / 2.0f && mouse_x <= position_x + width_selection_regular / 2.0f &&
+            mouse_y >= text_selection && mouse_y <= text_selection + text_height_regular);
+        bool selection_mouse_clicked = (mouse_x >= position_x - width_selection_bold / 2.0f && mouse_x <= position_x + width_selection_bold / 2.0f &&
+            mouse_y >= text_selection && mouse_y <= text_selection + text_height_bold);
+
+        bool menu_mouse_position = (mouse_x >= position_x - width_menu_regular / 2.0f && mouse_x <= position_x + width_menu_regular / 2.0f &&
+            mouse_y >= text_menu && mouse_y <= text_menu + width_menu_regular);
+        bool menu_mouse_clicked = (mouse_x >= position_x - width_menu_bold / 2.0f && mouse_x <= position_x + width_menu_bold / 2.0f &&
+            mouse_y >= text_menu && mouse_y <= text_menu + text_height_bold);
 
         bool clicked = (event->type == ALLEGRO_EVENT_MOUSE_BUTTON_DOWN && event->mouse.button == 1);
 
-        if (mouse_x >= position_x - width_next_level / 2.0f && mouse_x <= position_x + width_next_level / 2.0f &&
-            mouse_y >= text_next_level && mouse_y <= text_next_level + height_next_level) {
+        if (next_level_mouse_position) {
             *selected_option = 1;
-            if (clicked) {
+            if (clicked && next_level_mouse_clicked) {
                (*current_level)++;
                 ctx->score++;
 
@@ -78,17 +94,15 @@ void level_complete_process_events(ALLEGRO_EVENT* event, GameContext* ctx, ALLEG
                     ctx->current_state = STATE_GAME_WIN;
             }
         }
-        else if (mouse_x >= position_x - width_selection / 2.0f && mouse_x <= position_x + width_selection / 2.0f &&
-            mouse_y >= text_selection && mouse_y <= text_selection + height_selection) {
+        else if (selection_mouse_position) {
             *selected_option = 2;
-            if (clicked) {
+            if (clicked && selection_mouse_clicked) {
                 ctx->current_state = STATE_SELECTION;
             }
         }
-        else if (mouse_x >= position_x - width_menu / 2.0f && mouse_x <= position_x + width_menu / 2.0f &&
-            mouse_y >= text_menu && mouse_y <= text_menu + height_menu) {
+        else if (menu_mouse_position) {
             *selected_option = 3;
-            if (clicked) {
+            if (clicked && clicked) {
                 ctx->current_state = STATE_MENU;
                 ctx->is_running = false;
             }
@@ -96,7 +110,7 @@ void level_complete_process_events(ALLEGRO_EVENT* event, GameContext* ctx, ALLEG
     }
 }
 
-void menu_process_events(ALLEGRO_EVENT* event, GameContext* ctx, ALLEGRO_FONT* font,  int* selected_option, float mouse_x, float mouse_y) {
+void menu_process_events(ALLEGRO_EVENT* event, GameContext* ctx, ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold,  int* selected_option, float mouse_x, float mouse_y) {
     if (event->type == ALLEGRO_EVENT_KEY_DOWN) {
         if (event->keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
             ctx->is_running = false;
@@ -132,35 +146,50 @@ void menu_process_events(ALLEGRO_EVENT* event, GameContext* ctx, ALLEGRO_FONT* f
         float text_tutorial_y = SCREEN_HEIGHT / 2.0f + 40.0f;
         float text_exit_y = SCREEN_HEIGHT / 2.0f + 70.0f;
 
-        float width_init = al_get_text_width(font, "INICIAR JOGO");
-        float height_init = al_get_font_line_height(font);
+        float text_height_regular = al_get_font_line_height(font_regular);
+        float text_height_bold = al_get_font_line_height(font_bold);
 
-        float width_tutorial = al_get_text_width(font, "INSTRUCOES DE JOGO");
-        float height_tutorial = al_get_font_line_height(font);
+        float width_init_regular = al_get_text_width(font_regular, "INICIAR JOGO");
+        float width_init_bold = al_get_text_width(font_bold, "> INICIAR JOGO <");
 
-        float width_exit = al_get_text_width(font, "SAIR DO JOGO");
-        float height_exit = al_get_font_line_height(font);
+        float width_tutorial_regular = al_get_text_width(font_regular, "INSTRUCOES DE JOGO");
+        float width_tutorial_bold = al_get_text_width(font_bold, "> INSTRUCOES DE JOGO <");
+
+        float width_exit_regular = al_get_text_width(font_regular, "SAIR DO JOGO");
+        float width_exit_bold = al_get_text_width(font_bold, "> SAIR DO JOGO <");
 
         bool clicked = (event->type == ALLEGRO_EVENT_MOUSE_BUTTON_DOWN && event->mouse.button == 1);
 
-        if (mouse_x >= position_x - width_init / 2.0f && mouse_x <= position_x + width_init / 2.0f &&
-            mouse_y >= text_int_y && mouse_y <= text_int_y + height_init) {
+        bool mouse_position_select = (mouse_x >= position_x - width_init_regular / 2.0f && mouse_x <= position_x + width_init_regular / 2.0f &&
+            mouse_y >= text_int_y && mouse_y <= text_int_y + text_height_regular);
+        bool mouse_clicked_select = (mouse_x >= position_x - width_init_bold / 2.0f && mouse_x <= position_x + width_init_bold / 2.0f &&
+            mouse_y >= text_int_y && mouse_y <= text_int_y + text_height_bold);
+
+        bool mouse_position_tutorial = (mouse_x >= position_x - width_tutorial_regular / 2.0f && mouse_x <= position_x + width_tutorial_regular / 2.0f &&
+            mouse_y >= text_tutorial_y && mouse_y <= text_tutorial_y + text_height_regular);
+        bool mouse_clicked_tutorial = (mouse_x >= position_x - width_tutorial_bold / 2.0f && mouse_x <= position_x + width_tutorial_bold / 2.0f &&
+            mouse_y >= text_tutorial_y && mouse_y <= text_tutorial_y + text_height_bold);
+
+        bool mouse_position_exit = (mouse_x >= position_x - width_exit_regular / 2.0f && mouse_x <= position_x + width_exit_regular / 2.0f &&
+            mouse_y >= text_exit_y && mouse_y <= text_exit_y + text_height_regular);
+        bool mouse_clicked_exit = (mouse_x >= position_x - width_exit_bold / 2.0f && mouse_x <= position_x + width_exit_bold / 2.0f &&
+            mouse_y >= text_exit_y && mouse_y <= text_exit_y + text_height_bold);
+
+        if (mouse_position_select) {
             *selected_option = 1;
-            if (clicked) {
+            if (clicked && mouse_clicked_select) {
                 ctx->current_state = STATE_SELECTION;
             }
         }
-        else if (mouse_x >= position_x - width_tutorial / 2.0f && mouse_x <= position_x + width_tutorial / 2.0f &&
-            mouse_y >= text_tutorial_y && mouse_y <= text_tutorial_y + height_tutorial) {
+        else if (mouse_position_tutorial) {
             *selected_option = 2;
-            if (clicked) {
+            if (clicked && mouse_clicked_tutorial) {
                 ctx->current_state = STATE_TUTORIAL;
             }
         }
-        else if (mouse_x >= position_x - width_exit / 2.0f && mouse_x <= position_x + width_exit / 2.0f &&
-            mouse_y >= text_exit_y && mouse_y <= text_exit_y + height_exit) {
+        else if (mouse_position_exit) {
             *selected_option = 3;
-            if (clicked) {
+            if (clicked && mouse_clicked_exit) {
                 ctx->current_state = STATE_EXIT;
                 ctx->is_running = false;
             }
@@ -190,7 +219,7 @@ void selection_process_events(ALLEGRO_EVENT* event, GameContext* ctx) {
     }
 }
 
-void game_over_process_events(ALLEGRO_EVENT* event, GameContext* ctx, LevelState* lvl, ALLEGRO_FONT* font, int* selected_option, float mouse_x, float mouse_y) {
+void game_over_process_events(ALLEGRO_EVENT* event, GameContext* ctx, LevelState* lvl, ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int* selected_option, float mouse_x, float mouse_y) {
     if (event->type == ALLEGRO_EVENT_KEY_DOWN) {
         if (event->keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
             ctx->current_state = STATE_MENU;
@@ -226,35 +255,50 @@ void game_over_process_events(ALLEGRO_EVENT* event, GameContext* ctx, LevelState
         float text_selection = SCREEN_HEIGHT / 2.0f + 40.0f;
         float text_menu = SCREEN_HEIGHT / 2.0f + 70.0f;
 
-        float width_try_again = al_get_text_width(font, "Tentar Novamente");
-        float height_try_again = al_get_font_line_height(font);
+        float regular_text_height = al_get_font_line_height(font_regular);
+        float bold_text_height = al_get_font_line_height(font_bold);
 
-        float width_selection = al_get_text_width(font, "Seleção");
-        float height_selection = al_get_font_line_height(font);
+        float width_try_again_regular = al_get_text_width(font_regular, "Tentar Novamente");
+        float width_try_again_bold = al_get_text_width(font_bold, "> Tentar Novamente <");
 
-        float width_menu = al_get_text_width(font, "Menu");
-        float height_menu = al_get_font_line_height(font);
+        float width_selection_regular = al_get_text_width(font_regular, "Seleção");
+        float width_selection_bold = al_get_text_width(font_bold, "> Seleção <");
+
+        float width_menu_regular = al_get_text_width(font_regular, "Menu");
+        float width_menu_bold = al_get_text_width(font_bold, "> Menu <");
+
+        bool try_again_mouse_position = (mouse_x >= position_x - width_try_again_regular / 2.0f && mouse_x <= position_x + width_try_again_regular / 2.0f &&
+            mouse_y >= text_try_again && mouse_y <= text_try_again + regular_text_height);
+        bool try_again_mouse_clicked = (mouse_x >= position_x - width_try_again_bold / 2.0f && mouse_x <= position_x + width_try_again_bold / 2.0f &&
+            mouse_y >= text_try_again && mouse_y <= text_try_again + bold_text_height);
+
+        bool selection_mouse_position = (mouse_x >= position_x - width_selection_regular / 2.0f && mouse_x <= position_x + width_selection_regular / 2.0f &&
+            mouse_y >= text_selection && mouse_y <= text_selection + regular_text_height);
+        bool selection_mouse_clicked = (mouse_x >= position_x - width_selection_bold / 2.0f && mouse_x <= position_x + width_selection_bold / 2.0f &&
+            mouse_y >= text_selection && mouse_y <= text_selection + bold_text_height);
+
+        bool menu_mouse_position = (mouse_x >= position_x - width_menu_regular / 2.0f && mouse_x <= position_x + width_menu_regular / 2.0f &&
+            mouse_y >= text_menu && mouse_y <= text_menu + regular_text_height);
+        bool menu_mouse_clicked = (mouse_x >= position_x - width_menu_bold / 2.0f && mouse_x <= position_x + width_menu_bold / 2.0f &&
+            mouse_y >= text_menu && mouse_y <= text_menu + bold_text_height);
 
         bool clicked = (event->type == ALLEGRO_EVENT_MOUSE_BUTTON_DOWN && event->mouse.button == 1);
 
-        if (mouse_x >= position_x - width_try_again / 2.0f && mouse_x <= position_x + width_try_again / 2.0f &&
-            mouse_y >= text_try_again && mouse_y <= text_try_again + height_try_again) {
+        if (try_again_mouse_position) {
             *selected_option = 1;
-            if (clicked) {
+            if (clicked && try_again_mouse_clicked) {
                 ctx->current_state = STATE_PLAYING;
             }
         }
-        else if (mouse_x >= position_x - width_selection / 2.0f && mouse_x <= position_x + width_selection / 2.0f &&
-            mouse_y >= text_selection && mouse_y <= text_selection + height_selection) {
+        else if (selection_mouse_position) {
             *selected_option = 2;
-            if (clicked) {
+            if (clicked && selection_mouse_clicked) {
                 ctx->current_state = STATE_SELECTION;
             }
         }
-        else if (mouse_x >= position_x - width_menu / 2.0f && mouse_x <= position_x + width_menu / 2.0f &&
-            mouse_y >= text_menu && mouse_y <= text_menu + height_menu) {
+        else if (menu_mouse_position) {
             *selected_option = 3;
-            if (clicked) {
+            if (clicked && menu_mouse_clicked) {
                 ctx->current_state = STATE_MENU;
             }
         }
@@ -308,7 +352,7 @@ void menu_render( ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int selec
     const char* text_exit = (select_option == 3) ? "> SAIR DO JOGO <" : "SAIR DO JOGO";
 
     al_clear_to_color(al_map_rgb(20, 20, 30));
-    al_draw_text(font_bold, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, SCREEN_HEIGHT * 0.20, ALLEGRO_ALIGN_CENTER, "=== A LENDA DE ROBIN RÃ ===");
+    al_draw_text(font_bold, al_map_rgb(255, 255, 255), SCREEN_WIDTH / 2, SCREEN_HEIGHT * 0.20, ALLEGRO_ALIGN_CENTER, "A LENDA DE ROBIN RÃ");
     al_draw_text(font_start, color_start, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 10, ALLEGRO_ALIGN_CENTER, text_init);
     al_draw_text(font_tutorial, color_tutorial, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 40, ALLEGRO_ALIGN_CENTER, text_selection);
     al_draw_text(font_exit, color_exit, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 70, ALLEGRO_ALIGN_CENTER, text_exit);
@@ -395,8 +439,6 @@ void game_over_render(ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int s
 
     al_clear_to_color(al_map_rgb(18, 24, 21));
 
-    al_draw_text(font_regular, color_white, position_x, line_height + 20.0f, ALLEGRO_ALIGN_CENTER, "As flechas acabaram...");
-
     al_draw_text(font_bold, color_red, position_x, SCREEN_HEIGHT * 0.20f, ALLEGRO_ALIGN_CENTER, "GAME OVER");
     al_draw_text(font_try_again, color_try_again, position_x, SCREEN_HEIGHT / 2 + 10, ALLEGRO_ALIGN_CENTER, label_try_again);
     al_draw_text(font_selection, color_selection, position_x, SCREEN_HEIGHT / 2 + 40, ALLEGRO_ALIGN_CENTER, label_selection);
@@ -422,7 +464,17 @@ void level_complete_render(ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, 
     const char* text_menu = (select_option == 3) ? "> Menu <" : "Menu";
 
     al_clear_to_color(green_bg);
-    al_draw_text(font_bold, selected, SCREEN_WIDTH / 2, SCREEN_HEIGHT * 0.20, ALLEGRO_ALIGN_CENTER, "LEVEL COMPLETO !");
+
+    float title_x1 = SCREEN_WIDTH * 0.30f;
+    float title_x2 = SCREEN_WIDTH * 0.70f;
+
+    float title_y1 = SCREEN_HEIGHT * 0.14f;
+    float title_y2 = SCREEN_HEIGHT * 0.27f;
+
+    al_draw_line(title_x1 + 12, title_y2 - 28, title_x2 - 12, title_y2 - 28,selected, 1.0f);
+    al_draw_text(font_bold,selected,SCREEN_WIDTH / 2.0f,(title_y1 + title_y2) / 2.0f - al_get_font_line_height(font_bold) / 2.0f,ALLEGRO_ALIGN_CENTER," LEVEL COMPLETO! " );
+    al_draw_text(font_regular, c_white, SCREEN_WIDTH / 2.0f, title_y2 - 10 - al_get_font_line_height(font_bold) / 2.0f, ALLEGRO_ALIGN_CENTER, "VOCÊ ACERTOU SEUS ALVOS!");
+
     al_draw_text(font_next_level, color_next_level, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 10, ALLEGRO_ALIGN_CENTER, text_next_level);
     al_draw_text(font_selection, color_selection, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 40, ALLEGRO_ALIGN_CENTER, text_selection);
     al_draw_text(font_menu, color_menu, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 70, ALLEGRO_ALIGN_CENTER, text_menu);

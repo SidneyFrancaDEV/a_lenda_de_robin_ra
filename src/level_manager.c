@@ -279,56 +279,60 @@ ShotResult check_shot_result(const LevelDefinition* level, float x, float y) {
 
 //ordem disso é a ordem das funções e das fases também
 //está fazendo a verificacao pelos game_state na main
+
+
 LevelExplanation levels_context[] = {
 	{
         "Caos — A Equação do Caos (Livre)",
-        "Quando o campo vira um verdadeiro teste de improviso contra os planos dos vilões, cabe a você escolher a flecha certa e moldar a trajetória do zero para vencer o caos.",
-        "a, b e c (Seu Arsenal Completo): Aqui você escolhe qual função (1 a 5) vai usar e combina a, b e c livremente — cada letra assume o papel da função escolhida naquela hora para abrir caminho até o alvo.",
+        "Quando o campo vira um verdadeiro teste de improviso contra os planos dos vilões, cabe a você escolher a flecha certa e moldar sua trajetória para vencer o caos.",
+        "a, b e c (Seu Arsenal Completo): Aqui você pode escolher qualquer uma das cinco funções e combinar seus parâmetros livremente. Cada letra terá uma função diferente dependendo da flecha escolhida.",
         "",
         "",
         true
-	},
-	{
-        "Linear — O DISPARO CERTEIRO (y = ax + b)",
-        "Forjada pelos arqueiros do pântano para cortes limpos e sem rodeios, a Flecha Reta corta o ar numa linha firme e previsível. É o tiro clássico do Robin Rã quando o caminho está livre e o alvo pede precisão direta.",
-        "A : (Inclinação / Mira): É o ângulo da sua mira! Valores positivos fazem a flecha subir pelo campo, valores negativos fazem mergulhar e 0 deixa o voo reto na horizontal. Quanto maior o valor, mais íngreme fica a subida ou descida.",
-        "B : (Altura de Largada): É o ponto onde a flecha já sai do arco (quando x = 0). Subir ou descer b move toda a linha para cima ou para baixo sem mudar o ângulo dela.",
+    },
+    {
+        "Linear — O Disparo Certeiro (y = ax + b)",
+        "Forjada pelos arqueiros do pântano, a Flecha Reta corta o ar em uma linha firme e previsível. É a escolha ideal para quem busca precisão e quer atingir seus alvos com um disparo direto.",
+        "A (Inclinação): Define o quanto a reta sobe ou desce. Se A for positivo, a reta sobe da esquerda para a direita. Se for negativo, ela desce. Quanto maior o valor de A, mais inclinada fica a reta.",
+        "B (Altura Inicial): Aumentar B faz com que a reta suba no eixo Y, enquanto diminuir B faz ela descer.",
         "",
         true
 	},
 	{
         "Quadrática — O Impacto da Parábola (y = ax² + bx + c)",
-        "Encantada com o peso da gravidade, a Flecha do Arco ganha impulso na saída e descreve uma curva elegante pelo céu antes de descer sobre o alvo — perfeita para passar por cima de barreiras altas e cair lá do alto.",
-        "A : (Força da Curva / Gravidade): Define o formato do arco! Se a for negativo, faz aquele arco clássico de queda (∩) puxando a flecha para baixo; se for positivo, faz um vale (∪). Quanto maior o módulo de a, mais fechada e acentuada fica a curva.",
-        "B : (Impulso Inicial): É o empurrão de saída do arco! Ajusta a inclinação logo no começo do voo e desloca o pico/vale da curva para a esquerda ou direita.",
-        "C : (Altura Inicial): É de que altura a flecha parte quando x = 0 — como subir ou descer o ponto onde você estica o arco.",
+        "Encantada pelas forças da natureza, a Flecha da Parábola descreve uma curva pelo céu, subindo e descendo durante seu percurso. Seu formato permite passar por cima de obstáculos e alcançar alvos em diferentes alturas.",
+        "A (Curvatura): Define para qual direção a parábola está virada. Se A for positivo, ela fica em formato de U. Se for negativo, fica em formato de arco invertido. Quanto maior o valor de A, mais fechada fica a curva.",
+        "B (Inclinação): Influencia a inclinação da curva e a posição do seu ponto mais alto ou mais baixo. Alterar B faz esse ponto se deslocar para a esquerda ou para a direita.",
+        "C (Altura Inicial):  Define o ponto onde a parábola cruza o eixo Y. Aumentar C faz esse ponto ficar mais alto, enquanto diminuir C faz ele ficar mais baixo.",
         true
 	},
 	{
         "Exponencial — A Ascensão Implacável (y = a * (b^x) + c)",
-        "Dizem as lendas do brejo que esta flecha guarda uma faísca indomável: no começo parece contida, mas se o encantamento pegar embalo, ganha velocidade e altura num ritmo explosivo que pega qualquer vilão desprevenido.",
-        "A : (Potência e Sentido): Multiplica o efeito da flecha e define o lado da explosão — positiva empurra para cima, negativa faz mergulhar, e o tamanho de a deixa a curva mais forte ou mais contida.",
-        "B : (Ritmo / Embate): É o motor da aceleração (sempre maior que 0). Se b for maior que 1 (como 2), ela começa mais suave e dispara com tudo lá na frente; se ficar entre 0 e 1, cai rápido e vai se acomodando.",
-        "C : (Chão / Patamar Base): Desloca toda a trajetória verticalmente. Repare que no início (x = 0), a flecha sai da altura a + c (já que b^0 = 1).",
+        "Dizem as lendas do brejo que esta flecha guarda uma energia misteriosa. Seu movimento pode começar devagar e ganhar intensidade rapidamente, surpreendendo qualquer vilão que estiver pelo caminho.",
+        "A (Multiplicador): Multiplica os valores da função. Quanto maior A, maior a variação da altura da flecha. Se A for negativo, a curva fica invertida.",
+        "B (Crescimento): Define como a flecha muda de altura. Se B for maior que 1, a flecha sobe cada vez mais rápido. Se B estiver entre 0 e 1, ela desce gradualmente em direção ao solo.",
+        "C (Altura de Referência): Define a altura (eixo Y) de onde a curva se aproxima. Quanto maior C, mais alto será esse ponto.",
         true
-	},
-	{
-        "Logarítmica — O Freio da Gravidade (y = a * ln(bx + 1) + c)",
-        "Criada por inventores astutos, a Flecha do Gancho dá um salto rápido logo ao deixar a corda e depois planifica o voo, deslizando suave pela distância como quem encontra uma corrente de ar favorável.",
-        "A : (Altura do Gancho): Controla o quanto a flecha sobe antes de começar a estabilizar quase na horizontal — maior a significa um gancho mais alto.",
-        "B : (Arranque Inicial): Controla o quão rápido ela ganha altura logo nos primeiros metros após sair do arco.",
-        "C : (Ponto de Partida): É a altura exata em y onde a flecha começa quando x = 0 (graças ao + 1 dentro do logaritmo, ela sempre parte de c sem engasgar no zero).",
+    },
+    {
+        "Logarítmica — O Gancho do Pântano (y = a * ln(bx + 1) + c)",
+        "Criada pelos inventores mais astutos do pântano, a Flecha do Gancho sobe rapidamente no início do percurso, mas vai perdendo intensidade conforme avança. Uma trajetória diferente para surpreender os inimigos!",
+        "A (Altura da Flecha): Controla o quanto a flecha sobe ou desce durante o voo. Quanto maior A, maior a subida. Com A negativo, a flecha desce.",
+        "B (Velocidade da Curva): Controla o quanto a flecha sobe logo no começo do voo. Quanto maior B, mais rápido ela sobe no início.",
+        "C (Altura de Início): Define em qual altura a flecha começa no gráfico. Quanto maior C, mais alto ela começa. Quanto menor C, mais baixo ela começa.",
         true
-	},
-	{
-        "Senoidal — O Impacto da Parábola (y = ax² + bx + c)",
-        "Impregnada com o ritmo das águas e do vento, a Flecha das Marés não segue numa direção só: ela serpenteia pelo ar em ondas contínuas, subindo e descendo para driblar obstáculos no caminho.",
-        "A : (Amplitude / Tamanho da Onda): É a distância máxima que a flecha sobe ou desce em relação ao meio da onda (ela oscila entre c - a e c + a).",
-        "B : (Frequência / Repetição): Define quantas ondas a flecha faz no trajeto! Quanto maior o b, mais vezes ela sobe e desce antes de chegar ao fim.",
-        "C :(Eixo Central / Altura Média): É a linha do meio em torno da qual a onda balança — e também a altura exata de onde a flecha sai em x = 0.",
+    },
+    {
+        "Senoidal — A Dança das Marés (y = a * sen(bx) + c)",
+        "Impregnada com a magia das águas e dos ventos, a Flecha das Marés percorre o campo em movimentos ondulatórios. Sua trajetória sobe e desce continuamente, criando ondas capazes de contornar obstáculos e confundir os adversários.",
+        "A (Amplitude): Define a altura das ondas. Quanto maior A, mais alto e mais baixo a flecha vai chegar. Se A for negativo, a onda começa descendo em vez de subir.",
+        "B (Frequência): Define quantas vezes a flecha sobe e desce. Quanto maior B em módulo, mais ondas aparecem ao longo do percurso.",
+        "C (Altura Média): Define o ponto de início no eixo Y. Aumentar C faz as ondas ficarem mais altas no gráfico, enquanto diminuir C faz elas ficarem mais baixas.",
         true
 	}
 };
+
+
 
 void draw_explanation(ALLEGRO_FONT* font, LevelExplanation* levels_context) {
 	if (!levels_context->status || font == NULL)

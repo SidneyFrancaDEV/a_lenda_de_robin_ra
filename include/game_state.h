@@ -42,12 +42,12 @@ typedef struct {
     int current_score;
 } LevelState;
 
-void menu_process_events(ALLEGRO_EVENT* event, GameContext* ctx, ALLEGRO_FONT* font, int* selected_option, float mouse_x, float mouse_y);
+void menu_process_events(ALLEGRO_EVENT* event, GameContext* ctx, ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int* selected_option, float mouse_x, float mouse_y);
 void selection_process_events(ALLEGRO_EVENT* event, GameContext* ctx);
-void game_over_process_events(ALLEGRO_EVENT* event, GameContext* ctx, LevelState* lvl, ALLEGRO_FONT* font, int* selected_option, float mouse_x, float mouse_y);
+void game_over_process_events(ALLEGRO_EVENT* event, GameContext* ctx, LevelState* lvl, ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int* selected_option, float mouse_x, float mouse_y);
 void game_win_process_events(ALLEGRO_EVENT* event, GameContext* ctx, LevelState* lvl, int* selected_option);
 void tutorial_process_events(ALLEGRO_EVENT* event, GameContext* ctx);
-void level_complete_process_events(ALLEGRO_EVENT* event, GameContext* ctx, ALLEGRO_FONT* font, int* current_level, int* selected_option, float mouse_x, float mouse_y);
+void level_complete_process_events(ALLEGRO_EVENT* event, GameContext* ctx, ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int* current_level, int* selected_option, float mouse_x, float mouse_y);
 
 void level_complete_render(ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int select_option);
 void menu_render(ALLEGRO_FONT* font_regular, ALLEGRO_FONT* font_bold, int select_option);
